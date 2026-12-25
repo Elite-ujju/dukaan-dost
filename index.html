@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dukaan Dost: online presence for local shops</title>
+<meta name="description" content="Fill one form and a local shop gets a website, WhatsApp booking, a Google review QR poster, offer posters and a weekly Hindi report.">
+<meta name="theme-color" content="#0b3b3c">
+<meta property="og:title" content="Dukaan Dost">
+<meta property="og:description" content="One form. A complete online presence for a small-town shop.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b3b3c'/%3E%3Cpath d='M5 8h22v6a3.7 3.7 0 0 1-7.3 0 3.7 3.7 0 0 1-7.4 0A3.7 3.7 0 0 1 5 14z' fill='%23f2a71b'/%3E%3Cpath d='M8 20h16v6H8z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Mukta:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#workspace">Skip to preview</a>
+
+<div id="app">
+  <header class="top">
+    <div class="wrap top-row">
+      <a class="brand" href="./" aria-label="Dukaan Dost home">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 6h26v7a4.3 4.3 0 0 1-8.6 0 4.3 4.3 0 0 1-8.7 0A4.3 4.3 0 0 1 3 13z" fill="#f2a71b"/><path d="M6 20h20v8H6z" fill="#fff"/></svg>
+        <span>Dukaan Dost</span>
+      </a>
+      <div class="samples" role="group" aria-label="Load a demo shop">
+        <span>Demo shop</span>
+        <button type="button" data-sample="gym">Gym</button>
+        <button type="button" data-sample="salon">Salon</button>
+        <button type="button" data-sample="cafe">Cafe</button>
+        <button type="button" id="reset" class="reset">Clear form</button>
+      </div>
+    </div>
+    <div class="wrap intro">
+      <h1>Fill one form. The shop goes online.</h1>
+      <p>Website, WhatsApp booking, Google review QR, offer posters and a weekly report in Hindi. We set it up with the owner in about 20 minutes.</p>
+    </div>
+    <div class="awning" aria-hidden="true"></div>
+  </header>
+
+  <main class="wrap layout">
+    <form id="form" class="form" autocomplete="off" novalidate>
+      <div class="progress">
+        <div class="progress-text"><strong id="progLabel"></strong><button type="button" id="nextMissing" class="link"></button></div>
+        <div class="meter"><i id="progBar"></i></div>
+      </div>
+
+      <fieldset>
+        <legend>Shop</legend>
+        <label>Business name<input name="name" maxlength="50" placeholder="e.g. Sharma Salon"></label>
+        <label>Category
+          <select name="category">
+            <option value="gym">Gym</option>
+            <option value="salon">Salon</option>
+            <option value="cafe">Cafe</option>
+            <option value="coaching">Coaching institute</option>
+            <option value="shop">Retail shop</option>
+            <option value="other">Other</option>
+          </select>
+        </label>
+        <label>Tagline<input name="tagline" maxlength="90" placeholder="One line about the shop"></label>
+        <label>Services and prices
+          <textarea name="services" rows="6" maxlength="900" placeholder="Haircut - 150&#10;Beard trim - 80"></textarea>
+          <small>One per line, like: Haircut - 150</small>
+        </label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Timings</legend>
+        <div class="two">
+          <label>Opens<input type="time" name="open"></label>
+          <label>Closes<input type="time" name="close"></label>
+        </div>
+        <div class="days" id="days" role="group" aria-label="Open days"></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Contact and offer</legend>
+        <label>WhatsApp number<input name="phone" inputmode="tel" maxlength="16" placeholder="10 digit mobile number"><small class="err" id="phoneErr" role="status"></small></label>
+        <label>Address<textarea name="address" rows="2" maxlength="160" placeholder="Shop, road, town"></textarea></label>
+        <label>Google review link<input name="review" inputmode="url" maxlength="400" placeholder="https://g.page/r/.../review"><small class="err" id="reviewErr" role="status"></small></label>
+        <label>Current offer<input name="offer" maxlength="80" placeholder="e.g. 20% off on all haircuts"></label>
+        <label>Offer valid till<input name="offerTill" maxlength="40" placeholder="e.g. 31 January"></label>
+      </fieldset>
+
+      <fieldset>
+        <legend>This shop and its competitor</legend>
+        <p class="hint">Copy these from both Google profiles.</p>
+        <div class="compare-grid">
+          <span></span><b>This shop</b><b>Competitor</b>
+          <span>Google reviews</span><input type="number" min="0" max="99999" name="myReviews" aria-label="This shop's Google reviews"><input type="number" min="0" max="99999" name="coReviews" aria-label="Competitor's Google reviews">
+          <span>Rating</span><input type="number" min="0" max="5" step="0.1" name="myRating" aria-label="This shop's rating"><input type="number" min="0" max="5" step="0.1" name="coRating" aria-label="Competitor's rating">
+          <span>Has a website</span><input type="checkbox" name="mySite" aria-label="This shop has a website"><input type="checkbox" name="coSite" aria-label="Competitor has a website">
+          <span>Instagram active</span><input type="checkbox" name="myInsta" aria-label="This shop is active on Instagram"><input type="checkbox" name="coInsta" aria-label="Competitor is active on Instagram">
+        </div>
+      </fieldset>
+      <p class="hint">Saved in this browser only. Nothing is sent to a server.</p>
+    </form>
+
+    <section id="workspace" class="work" tabindex="-1" aria-label="Preview">
+      <div class="work-head">
+        <div class="tabs" role="tablist" aria-label="What the shop gets">
+          <button type="button" role="tab" id="t-gap" aria-controls="p-gap">Gap report</button>
+          <button type="button" role="tab" id="t-site" aria-controls="p-site">Website</button>
+          <button type="button" role="tab" id="t-qr" aria-controls="p-qr">Review QR</button>
+          <button type="button" role="tab" id="t-offer" aria-controls="p-offer">Offer poster</button>
+          <button type="button" role="tab" id="t-google" aria-controls="p-google">Google profile</button>
+          <button type="button" role="tab" id="t-report" aria-controls="p-report">Hindi report</button>
+        </div>
+      </div>
+      <p class="demo-note" id="demoNote"><b>Demo</b> <span>Sample shop. All names, numbers and prices here are examples.</span></p>
+
+      <div class="panel" role="tabpanel" id="p-gap" aria-labelledby="t-gap">
+        <h2 id="gapTitle"></h2>
+        <p class="lead" id="gapLead"></p>
+        <div class="gap-top">
+          <div>
+            <h3>Google reviews</h3>
+            <div class="bars" id="barsReviews"></div>
+            <h3>Rating out of 5</h3>
+            <div class="bars" id="barsRating"></div>
+          </div>
+          <div>
+            <h3>Online presence score</h3>
+            <div class="scores" id="scores"></div>
+            <details><summary>How the score is worked out</summary>
+              <p>Out of 100. Reviews 40 (compared with whichever shop has more), rating 20, website 20, active Instagram 20.</p>
+            </details>
+          </div>
+        </div>
+        <table class="checks" id="checks"></table>
+        <div class="catchup">
+          <h3>How long to catch up on reviews?</h3>
+          <label for="pace">New reviews a week <output id="paceOut"></output></label>
+          <input type="range" id="pace" min="1" max="30" value="8">
+          <p id="catchText"></p>
+          <small>Simple arithmetic, not a promise. It assumes the competitor stays where it is today.</small>
+        </div>
+        <h3>How Dukaan Dost closes this gap</h3>
+        <ul class="plan" id="plan"></ul>
+        <div class="actions"><button type="button" class="btn" id="gapShare">Send this report on WhatsApp</button><button type="button" class="btn ghost" id="gapPrint">Print report</button></div>
+      </div>
+
+      <div class="panel" role="tabpanel" id="p-site" aria-labelledby="t-site" hidden>
+        <div class="actions tight">
+          <button type="button" class="btn" id="siteOpen">Open full page</button>
+          <button type="button" class="btn ghost" id="siteCopy">Copy share link</button>
+          <button type="button" class="btn ghost" id="siteDownload">Download website file</button>
+          <div class="seg" role="group" aria-label="Preview size"><button type="button" data-view="desk" aria-pressed="true">Desktop</button><button type="button" data-view="phone" aria-pressed="false">Phone</button></div>
+        </div>
+        <div class="browser" id="browser">
+          <div class="browser-bar"><i></i><i></i><i></i><span id="slug"></span></div>
+          <iframe id="siteFrame" title="Website preview" sandbox="allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox"></iframe>
+        </div>
+        <p class="hint">The dukaandost.in address is a preview of the planned link. The share link and the downloaded file both work today.</p>
+      </div>
+
+      <div class="panel" role="tabpanel" id="p-qr" aria-labelledby="t-qr" hidden>
+        <div class="poster-row">
+          <div class="poster" id="qrWrap"><canvas id="qrCanvas" width="1240" height="1754" role="img" aria-label="Google review QR poster"></canvas></div>
+          <div class="side">
+            <h2>Counter poster for reviews</h2>
+            <p>Print it on A4 and keep it at the billing counter. Customers scan it and land on the review page.</p>
+            <p id="qrStatus" class="status-line" role="status"></p>
+            <div class="actions col"><button type="button" class="btn" id="qrDown">Download poster</button><button type="button" class="btn ghost" id="qrPrint">Print poster</button><button type="button" class="btn ghost" id="qrTest">Open review link</button></div>
+            <h3>Message to send after a visit</h3>
+            <p class="copybox" id="reviewMsg" lang="hi"></p>
+            <button type="button" class="link" data-copy="reviewMsg">Copy message</button>
+            <p class="hint">We ask every customer for an honest review. No fake reviews, and no gifts in exchange for one.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel" role="tabpanel" id="p-offer" aria-labelledby="t-offer" hidden>
+        <div class="poster-row">
+          <div class="poster offer"><canvas id="offerCanvas" width="1080" height="1350" role="img" aria-label="Offer poster"></canvas></div>
+          <div class="side">
+            <h2>Offer and festival poster</h2>
+            <p>The offer text comes from the form. Pick an occasion and the poster changes to match.</p>
+            <label>Occasion
+              <select id="festival">
+                <option value="none">Everyday offer</option>
+                <option value="newyear">New Year</option>
+                <option value="sankranti">Makar Sankranti</option>
+                <option value="holi">Holi</option>
+                <option value="teej">Teej</option>
+                <option value="rakhi">Raksha Bandhan</option>
+                <option value="diwali">Diwali</option>
+              </select>
+            </label>
+            <div class="seg" role="group" aria-label="Poster colour"><button type="button" data-tone="teal" aria-pressed="true">Teal</button><button type="button" data-tone="amber" aria-pressed="false">Amber</button></div>
+            <div class="actions col"><button type="button" class="btn" id="offerDown">Download poster</button><button type="button" class="btn ghost" id="offerPrint">Print poster</button></div>
+            <p class="hint">Sized 4:5, so it fits an Instagram post and WhatsApp status.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel" role="tabpanel" id="p-google" aria-labelledby="t-google" hidden>
+        <h2>Google profile kit</h2>
+        <p class="lead">Ready text to paste into Google Business Profile, plus the steps we finish with the owner.</p>
+        <div class="kit">
+          <div>
+            <h3>Business description</h3>
+            <p class="copybox" id="gDesc"></p>
+            <button type="button" class="link" data-copy="gDesc">Copy description</button>
+            <h3>Services</h3>
+            <p class="copybox" id="gServ"></p>
+            <button type="button" class="link" data-copy="gServ">Copy services</button>
+            <h3>Reply to a review</h3>
+            <p class="copybox" id="gReply" lang="hi"></p>
+            <button type="button" class="link" data-copy="gReply">Copy reply</button>
+          </div>
+          <div>
+            <h3 id="gCount"></h3>
+            <div id="gChecks" class="ticks"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel" role="tabpanel" id="p-report" aria-labelledby="t-report" hidden>
+        <div class="report-row">
+          <div>
+            <h2>This week</h2>
+            <p class="hint">Example numbers. Change them and the message updates.</p>
+            <div class="tiles" id="tiles"></div>
+            <div class="report-grid" id="reportInputs"></div>
+          </div>
+          <div class="phone" aria-label="WhatsApp message preview">
+            <div class="phone-head"><span class="avatar">DD</span><div><b>Dukaan Dost</b><small>Weekly report, demo</small></div></div>
+            <div class="chat"><div class="bubble"><p id="hindi" lang="hi"></p><time>9:00 am</time></div></div>
+          </div>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn" id="repSend">Send on WhatsApp</button>
+          <button type="button" class="btn ghost" data-copy="hindi">Copy message</button>
+          <button type="button" class="btn ghost" id="repSpeak">Listen in Hindi</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap foot">
+    <p>Built by Ujjawal Chananiya, Team Alpha Elite, Seth Motilal PG College, Jhunjhunu.</p>
+    <p><a href="https://github.com/Elite-ujju/dukaan-dost" target="_blank" rel="noopener">Source code on GitHub</a></p>
+  </footer>
+  <button type="button" id="toPreview" class="to-preview">See preview</button>
+</div>
+
+<div id="live" hidden></div>
+<div id="printArea" aria-hidden="true"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" integrity="sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k" crossorigin="anonymous"></script>
+<script src="script.js"></script>
+</body>
+</html>
