@@ -1,258 +1,920 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dukaan Dost: online presence for local shops</title>
-<meta name="description" content="Fill one form and a local shop gets a website, WhatsApp booking, a Google review QR poster, offer posters and a weekly Hindi report.">
-<meta name="theme-color" content="#0b3b3c">
-<meta property="og:title" content="Dukaan Dost">
-<meta property="og:description" content="One form. A complete online presence for a small-town shop.">
-<meta property="og:type" content="website">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b3b3c'/%3E%3Cpath d='M5 8h22v6a3.7 3.7 0 0 1-7.3 0 3.7 3.7 0 0 1-7.4 0A3.7 3.7 0 0 1 5 14z' fill='%23f2a71b'/%3E%3Cpath d='M8 20h16v6H8z' fill='%23fff'/%3E%3C/svg%3E">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dukaan Dost — Har dukaan, online.</title>
+<meta name="description" content="Dukaan Dost gives small local businesses a complete online presence — website, WhatsApp booking, Google profile and review QR — set up in about 20 minutes from the owner's Hindi voice and shop photos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Mukta:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="style.css">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,900&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+:root{
+  --ink:#06231c; --ink2:#0a3328; --ink3:#0e4536;
+  --gold:#d9a93b; --gold2:#f0cd72; --cream:#faf5e9; --paper:#fffdf7;
+  --muted:#5c6b64; --line:#e5dcc4; --wa:#1faa55; --red:#c0392b;
+  --radius:20px; --shadow:0 24px 60px rgba(6,35,28,.22);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Inter','Noto Sans Devanagari',system-ui,sans-serif;background:var(--cream);color:#14201b;line-height:1.55;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.serif{font-family:'Fraunces','Noto Sans Devanagari',serif;line-height:1.08}
+img,svg{max-width:100%}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.hindi{font-family:'Noto Sans Devanagari','Inter',sans-serif}
+
+/* ---------- NAV ---------- */
+nav{position:sticky;top:0;z-index:50;background:rgba(6,35,28,.92);backdrop-filter:blur(10px);color:var(--cream)}
+.nav-in{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;max-width:1180px;margin:0 auto}
+.logo{display:flex;align-items:center;gap:11px;font-family:'Fraunces',serif;font-weight:900;font-size:1.35rem;letter-spacing:.2px}
+.logo-mark{width:40px;height:40px;border-radius:11px;background:linear-gradient(145deg,var(--gold2),var(--gold));display:grid;place-items:center;color:var(--ink);font-size:1.25rem;box-shadow:0 6px 18px rgba(217,169,59,.45)}
+.logo small{display:block;font-family:'Inter',sans-serif;font-weight:600;font-size:.62rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold2)}
+.nav-links{display:flex;gap:26px;font-size:.92rem;font-weight:600}
+.nav-links a{text-decoration:none;opacity:.88}
+.nav-links a:hover{opacity:1;color:var(--gold2)}
+.nav-cta{background:var(--gold);color:var(--ink)!important;padding:9px 18px;border-radius:999px;opacity:1!important}
+@media(max-width:760px){.nav-links a:not(.nav-cta){display:none}}
+
+/* ---------- HERO ---------- */
+.hero{background:
+  radial-gradient(900px 480px at 85% -10%,rgba(217,169,59,.28),transparent 60%),
+  radial-gradient(700px 500px at -10% 110%,rgba(20,120,90,.5),transparent 60%),
+  linear-gradient(160deg,var(--ink) 0%,var(--ink2) 55%,var(--ink3) 100%);
+  color:var(--cream);overflow:hidden;position:relative}
+.hero::after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(250,245,233,.07) 1px,transparent 1px);background-size:26px 26px;pointer-events:none}
+.hero-in{position:relative;z-index:1;padding:74px 20px 64px;display:grid;grid-template-columns:1.15fr .85fr;gap:44px;align-items:center}
+@media(max-width:900px){.hero-in{grid-template-columns:1fr;padding:52px 20px 48px}}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(240,205,114,.5);color:var(--gold2);padding:6px 14px;border-radius:999px;font-size:.8rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.eyebrow .dot{width:8px;height:8px;border-radius:50%;background:var(--gold2);animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+.hero h1{font-size:clamp(2.9rem,7vw,5.2rem);font-weight:900;margin:20px 0 6px}
+.hero h1 .gold{color:var(--gold2);font-style:italic}
+.hero .dev{font-size:clamp(1.05rem,2.4vw,1.3rem);color:#cfe3d8;font-weight:600}
+.hero p.sub{margin:18px 0 28px;font-size:1.08rem;color:#d8e6dd;max-width:560px}
+.hero p.sub b{color:#fff}
+.btn{display:inline-flex;align-items:center;gap:9px;border:none;cursor:pointer;text-decoration:none;font-weight:800;font-size:1rem;padding:15px 28px;border-radius:999px;transition:transform .15s,box-shadow .15s;font-family:inherit}
+.btn:hover{transform:translateY(-2px)}
+.btn-gold{background:linear-gradient(145deg,var(--gold2),var(--gold));color:var(--ink);box-shadow:0 14px 34px rgba(217,169,59,.4)}
+.btn-ghost{background:transparent;color:var(--cream);border:1.5px solid rgba(250,245,233,.45)}
+.hero-ctas{display:flex;gap:14px;flex-wrap:wrap}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:44px;position:relative;z-index:1}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}}
+.stat{background:rgba(250,245,233,.06);border:1px solid rgba(240,205,114,.28);border-radius:16px;padding:16px 18px}
+.stat .n{font-family:'Fraunces',serif;font-size:1.7rem;font-weight:900;color:var(--gold2)}
+.stat .l{font-size:.82rem;color:#cfe3d8;font-weight:600}
+.hero-card{background:var(--paper);color:#14201b;border-radius:26px;padding:26px;box-shadow:var(--shadow);transform:rotate(1.2deg)}
+.hero-card h3{font-size:1.25rem;margin-bottom:4px}
+.hero-card .hc-sub{font-size:.88rem;color:var(--muted);margin-bottom:16px}
+.hc-row{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px dashed var(--line);font-weight:600;font-size:.95rem}
+.hc-ico{width:38px;height:38px;flex:none;border-radius:11px;background:#eef5ef;display:grid;place-items:center;font-size:1.1rem}
+.hc-row small{display:block;color:var(--muted);font-weight:500;font-size:.8rem}
+.hc-tag{margin-left:auto;background:#e7f4ec;color:#14713c;font-size:.72rem;font-weight:800;padding:4px 10px;border-radius:999px;white-space:nowrap}
+
+/* ---------- SECTIONS ---------- */
+section{padding:72px 0}
+.sec-head{max-width:720px;margin-bottom:36px}
+.sec-head .kicker{color:#a87e1d;font-weight:800;letter-spacing:.18em;text-transform:uppercase;font-size:.78rem}
+.sec-head h2{font-size:clamp(1.9rem,4.4vw,2.9rem);font-weight:900;color:var(--ink);margin:10px 0 12px}
+.sec-head p{color:var(--muted);font-size:1.03rem}
+.alt{background:linear-gradient(180deg,#f3ecd9,#faf5e9)}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:28px;box-shadow:0 10px 34px rgba(6,35,28,.08)}
+
+/* ---------- VOICE + FORM + PHONE ---------- */
+.demo-grid{display:grid;grid-template-columns:1fr 380px;gap:34px;align-items:start}
+@media(max-width:980px){.demo-grid{grid-template-columns:1fr}}
+.voice-box{background:linear-gradient(155deg,var(--ink),var(--ink3));color:var(--cream);border-radius:var(--radius);padding:30px;margin-bottom:22px;position:relative;overflow:hidden}
+.voice-box::after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(250,245,233,.06) 1px,transparent 1px);background-size:22px 22px;pointer-events:none}
+.voice-box>*{position:relative;z-index:1}
+.voice-box h3{font-size:1.55rem;color:#fff}
+.voice-box h3 .gold{color:var(--gold2)}
+.voice-box p{color:#cfe3d8;font-size:.95rem;margin:8px 0 20px;max-width:520px}
+.voice-row{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.mic-btn{width:84px;height:84px;flex:none;border-radius:50%;border:none;cursor:pointer;background:linear-gradient(145deg,var(--gold2),var(--gold));color:var(--ink);font-size:2rem;display:grid;place-items:center;box-shadow:0 0 0 0 rgba(217,169,59,.55);transition:transform .15s}
+.mic-btn:hover{transform:scale(1.05)}
+.mic-btn.listening{animation:ring 1.2s infinite;background:linear-gradient(145deg,#ff8a75,#e74c3c);color:#fff}
+@keyframes ring{0%{box-shadow:0 0 0 0 rgba(231,76,60,.55)}100%{box-shadow:0 0 0 26px rgba(231,76,60,0)}}
+.mic-label{font-weight:800;font-size:1.02rem}
+.mic-hint{font-size:.85rem;color:#cfe3d8}
+.transcript{margin-top:20px;background:rgba(250,245,233,.08);border:1px solid rgba(240,205,114,.35);border-radius:14px;padding:16px 18px;min-height:64px;font-size:1.02rem}
+.transcript .ph{color:#9db8ab;font-style:italic}
+.transcript .cursor{display:inline-block;width:2px;height:1em;background:var(--gold2);vertical-align:-2px;animation:pulse .8s infinite}
+.filled-note{margin-top:12px;font-size:.9rem;color:var(--gold2);font-weight:700;min-height:1.3em}
+.sample-btn{background:transparent;border:1.5px solid rgba(240,205,114,.7);color:var(--gold2);padding:11px 20px;border-radius:999px;font-weight:800;cursor:pointer;font-family:inherit;font-size:.92rem}
+.sample-btn:hover{background:rgba(217,169,59,.15)}
+
+.preset-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+.preset{border:1.5px solid var(--line);background:var(--paper);padding:10px 20px;border-radius:999px;font-weight:800;cursor:pointer;font-family:inherit;font-size:.95rem;transition:all .15s}
+.preset.active{background:var(--ink);color:var(--gold2);border-color:var(--ink)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:620px){.form-grid{grid-template-columns:1fr}}
+.field label{display:block;font-size:.8rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.field input,.field select,.field textarea{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;font-family:inherit;font-size:.98rem;background:#fff;color:#14201b;transition:border-color .15s,box-shadow .15s}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(217,169,59,.25)}
+.field.full{grid-column:1/-1}
+.field textarea{resize:vertical;min-height:96px}
+.field.flash input,.field.flash textarea,.field.flash select{border-color:var(--wa);box-shadow:0 0 0 3px rgba(31,170,85,.3);background:#f0fbf3}
+.sample-note{font-size:.82rem;color:var(--muted);margin-top:14px}
+
+/* phone preview */
+.phone-wrap{position:sticky;top:92px}
+@media(max-width:980px){.phone-wrap{position:static}}
+.phone{width:min(360px,100%);margin:0 auto;background:#101613;border-radius:44px;padding:12px;box-shadow:var(--shadow)}
+.phone-screen{background:#fff;border-radius:34px;overflow:hidden;height:640px;display:flex;flex-direction:column;position:relative}
+@media(max-width:420px){.phone-screen{height:580px}}
+.notch{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:110px;height:24px;background:#101613;border-radius:999px;z-index:5}
+.pv-scroll{overflow-y:auto;flex:1;scrollbar-width:none}
+.pv-scroll::-webkit-scrollbar{display:none}
+.pv-hero{min-height:230px;color:#fff;padding:52px 22px 22px;position:relative;display:flex;flex-direction:column;justify-content:flex-end}
+.pv-hero .pv-cat{font-size:.72rem;font-weight:800;letter-spacing:.2em;text-transform:uppercase;opacity:.9}
+.pv-hero h3{font-size:2rem;font-weight:900;margin:4px 0 2px;text-shadow:0 2px 14px rgba(0,0,0,.35)}
+.pv-hero .pv-tag{font-size:.95rem;opacity:.95}
+.pv-badges{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.pv-badge{background:rgba(255,255,255,.18);backdrop-filter:blur(4px);border:1px solid rgba(255,255,255,.35);padding:5px 12px;border-radius:999px;font-size:.78rem;font-weight:700}
+.pv-badge.open{background:#1faa55;border-color:#1faa55}
+.pv-badge.closed{background:#c0392b;border-color:#c0392b}
+.pv-body{padding:20px 22px 96px}
+.pv-offer{background:linear-gradient(120deg,#fdf3d7,#fbe9b7);border:1.5px dashed var(--gold);border-radius:14px;padding:13px 16px;font-weight:800;color:#7a5a10;font-size:.95rem;margin-bottom:18px}
+.pv-sec{font-family:'Fraunces',serif;font-weight:900;font-size:1.15rem;color:var(--ink);margin:16px 0 10px}
+.pv-svc{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid #f0ead8;font-size:.95rem}
+.pv-svc b{color:var(--ink);white-space:nowrap}
+.pv-meta{font-size:.92rem;color:#43534b;display:grid;gap:8px}
+.pv-sticky{position:absolute;left:0;right:0;bottom:0;background:rgba(255,255,255,.96);border-top:1px solid #eee5cd;padding:12px 14px;display:grid;grid-template-columns:1fr auto auto;gap:9px;z-index:4}
+.pv-wa{background:var(--wa);color:#fff;text-decoration:none;font-weight:800;text-align:center;padding:13px 10px;border-radius:13px;font-size:.95rem}
+.pv-icon{width:48px;display:grid;place-items:center;border:1.5px solid var(--line);border-radius:13px;text-decoration:none;font-size:1.15rem;background:#fff}
+.phone-cap{text-align:center;color:var(--muted);font-size:.86rem;margin-top:14px;font-weight:600}
+
+/* ---------- POSTERS ---------- */
+.poster-grid{display:grid;grid-template-columns:1fr 1fr;gap:30px}
+@media(max-width:880px){.poster-grid{grid-template-columns:1fr}}
+.poster{border-radius:22px;overflow:hidden;box-shadow:var(--shadow);aspect-ratio:4/5;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:34px 28px;position:relative}
+.poster-qr{background:linear-gradient(165deg,#fffdf7,#f6edd3);color:var(--ink);border:1px solid var(--line)}
+.poster-qr::before{content:"";position:absolute;inset:14px;border:2px solid var(--gold);border-radius:16px;pointer-events:none}
+.poster-qr .p-kicker{letter-spacing:.24em;text-transform:uppercase;font-size:.72rem;font-weight:800;color:#a87e1d}
+.poster-qr h3{font-size:2rem;font-weight:900;margin:8px 0 4px}
+.poster-qr .stars{color:var(--gold);font-size:1.5rem;letter-spacing:6px;margin:6px 0 14px}
+.qr-holder{background:#fff;padding:14px;border-radius:16px;box-shadow:0 10px 26px rgba(6,35,28,.16);min-height:188px;display:grid;place-items:center}
+.poster-qr .p-scan{font-size:1.2rem;font-weight:800;margin-top:16px}
+.poster-qr .p-small{color:var(--muted);font-size:.86rem;margin-top:4px}
+.poster-offer{color:#fff}
+.poster-offer .p-kicker{letter-spacing:.26em;text-transform:uppercase;font-size:.74rem;font-weight:800;opacity:.9}
+.poster-offer h3{font-size:2.5rem;font-weight:900;margin:12px 0 6px;text-shadow:0 3px 18px rgba(0,0,0,.3)}
+.poster-offer .p-shop{font-family:'Fraunces',serif;font-size:1.35rem;font-weight:700}
+.poster-offer .p-cta{margin-top:22px;background:#fff;color:var(--ink);font-weight:900;padding:12px 26px;border-radius:999px;font-size:.98rem}
+.poster-offer .p-valid{margin-top:12px;font-size:.85rem;opacity:.92;font-weight:600}
+.poster-actions{display:flex;gap:12px;margin-top:18px;flex-wrap:wrap}
+.btn-dark{background:var(--ink);color:var(--gold2)}
+.btn-line{background:transparent;border:1.5px solid var(--ink);color:var(--ink)}
+.poster-col .field{margin-bottom:16px}
+
+/* ---------- GAP REPORT ---------- */
+.gap-grid{display:grid;grid-template-columns:1fr 1.15fr;gap:30px;align-items:start}
+@media(max-width:880px){.gap-grid{grid-template-columns:1fr}}
+.gap-inputs{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.gap-col-head{font-weight:900;color:var(--ink);font-size:.95rem;padding:6px 0}
+.score-ring{display:flex;align-items:center;gap:22px;margin-bottom:24px}
+.ring{width:128px;height:128px;flex:none;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--gold) calc(var(--p)*1%),#eee5cd 0)}
+.ring-in{width:102px;height:102px;border-radius:50%;background:var(--paper);display:grid;place-items:center;text-align:center}
+.ring-in .n{font-family:'Fraunces',serif;font-size:2rem;font-weight:900;color:var(--ink);line-height:1}
+.ring-in .l{font-size:.68rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.bar-row{margin:16px 0}
+.bar-row .bar-lab{display:flex;justify-content:space-between;font-size:.9rem;font-weight:700;margin-bottom:6px}
+.bar{height:16px;background:#eee5cd;border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:999px;transition:width .9s cubic-bezier(.22,1,.36,1)}
+.bar .own{background:linear-gradient(90deg,var(--ink3),var(--wa))}
+.bar .comp{background:linear-gradient(90deg,#b3543f,#c0392b)}
+.gap-verdict{background:#fdf3d7;border:1.5px dashed var(--gold);border-radius:14px;padding:16px 18px;font-weight:700;color:#6d520e;margin-top:20px;font-size:.97rem}
+.check-row{display:flex;gap:18px;flex-wrap:wrap;margin-top:6px}
+.check-row label{display:flex;gap:8px;align-items:center;font-weight:600;font-size:.92rem;cursor:pointer}
+.check-row input{width:18px;height:18px;accent-color:var(--ink3)}
+
+/* ---------- DASHBOARD ---------- */
+.dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:start}
+@media(max-width:880px){.dash-grid{grid-template-columns:1fr}}
+.wa-chat{background:#e7dfd2;border-radius:22px;padding:22px;box-shadow:var(--shadow)}
+.wa-head{display:flex;align-items:center;gap:12px;background:var(--ink3);color:#fff;margin:-22px -22px 18px;padding:16px 20px;border-radius:22px 22px 0 0}
+.wa-ava{width:42px;height:42px;border-radius:50%;background:linear-gradient(145deg,var(--gold2),var(--gold));display:grid;place-items:center;font-size:1.2rem;color:var(--ink)}
+.wa-head b{display:block}
+.wa-head small{opacity:.85}
+.bubble{background:#fff;border-radius:4px 16px 16px 16px;padding:16px 18px;box-shadow:0 2px 8px rgba(0,0,0,.12);font-size:.97rem;max-width:92%}
+.bubble .b-title{font-weight:900;color:var(--ink);margin-bottom:8px}
+.bubble ul{list-style:none;display:grid;gap:6px}
+.bubble .b-time{text-align:right;font-size:.72rem;color:#8a968f;margin-top:8px}
+.dash-stats{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.dash-stat{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:22px}
+.dash-stat .n{font-family:'Fraunces',serif;font-size:2.1rem;font-weight:900;color:var(--ink)}
+.dash-stat .n .up{color:var(--wa);font-size:1rem;font-family:'Inter',sans-serif;font-weight:800}
+.dash-stat .l{color:var(--muted);font-weight:600;font-size:.9rem}
+.how{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:8px}
+@media(max-width:880px){.how{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.how{grid-template-columns:1fr}}
+.step{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:24px}
+.step .num{font-family:'Fraunces',serif;font-size:2rem;font-weight:900;color:var(--gold)}
+.step h3{font-size:1.12rem;color:var(--ink);margin:8px 0 6px}
+.step p{color:var(--muted);font-size:.93rem}
+
+footer{background:var(--ink);color:#cfe3d8;padding:56px 0 40px}
+.foot-grid{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap}
+footer .logo{color:var(--cream)}
+.foot-note{font-size:.88rem;max-width:520px;margin-top:14px;color:#9db8ab}
+.foot-meta{font-size:.95rem;display:grid;gap:6px}
+.foot-meta b{color:var(--gold2)}
+.foot-bottom{border-top:1px solid rgba(250,245,233,.15);margin-top:36px;padding-top:20px;font-size:.84rem;color:#9db8ab;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s,transform .7s}
+.reveal.in{opacity:1;transform:none}
+@media print{nav,.hero-ctas,.poster-actions,.preset-row{display:none}}
+</style>
 </head>
 <body>
-<a class="skip" href="#workspace">Skip to preview</a>
 
-<div id="app">
-  <header class="top">
-    <div class="wrap top-row">
-      <a class="brand" href="./" aria-label="Dukaan Dost home">
-        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 6h26v7a4.3 4.3 0 0 1-8.6 0 4.3 4.3 0 0 1-8.7 0A4.3 4.3 0 0 1 3 13z" fill="#f2a71b"/><path d="M6 20h20v8H6z" fill="#fff"/></svg>
-        <span>Dukaan Dost</span>
-      </a>
-      <div class="samples" role="group" aria-label="Load a demo shop">
-        <span>Demo shop</span>
-        <button type="button" data-sample="gym">Gym</button>
-        <button type="button" data-sample="salon">Salon</button>
-        <button type="button" data-sample="cafe">Cafe</button>
-        <button type="button" id="reset" class="reset">Clear form</button>
+<nav>
+  <div class="nav-in">
+    <div class="logo"><span class="logo-mark">🏪</span><span>Dukaan Dost<small>Har dukaan, online</small></span></div>
+    <div class="nav-links">
+      <a href="#demo">Voice Demo</a>
+      <a href="#posters">Posters</a>
+      <a href="#gap">Gap Report</a>
+      <a href="#dashboard">Owner Report</a>
+      <a href="#demo" class="nav-cta">Try the demo →</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap hero-in">
+    <div>
+      <span class="eyebrow"><span class="dot"></span> Voice-first · Made for small-town India</span>
+      <h1>Har dukaan,<br><span class="gold">online.</span></h1>
+      <div class="dev hindi">हर दुकान, ऑनलाइन — बोलिए, बाकी हम कर देंगे।</div>
+      <p class="sub">Gyms, salons, cafés and kirana stores lose customers to whoever shows up on Google first. Dukaan Dost sets up the <b>complete online presence</b> — one-page website, WhatsApp booking, Google profile and review QR — in about <b>20 minutes</b>, from the owner's <b>Hindi voice</b> and shop photos. No dashboard to learn. No English forms.</p>
+      <div class="hero-ctas">
+        <a class="btn btn-gold" href="#demo">🎙️ Bol kar dekho — try voice setup</a>
+        <a class="btn btn-ghost" href="#gap">Competitor Gap Report</a>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="n">~20 min</div><div class="l">Done-for-you setup at the shop</div></div>
+        <div class="stat"><div class="n">Hindi voice</div><div class="l">Owner speaks, AI fills everything</div></div>
+        <div class="stat"><div class="n">WhatsApp</div><div class="l">Bookings &amp; weekly report, in Hindi</div></div>
+        <div class="stat"><div class="n">₹0 skill</div><div class="l">Technical knowledge needed from owner</div></div>
       </div>
     </div>
-    <div class="wrap intro">
-      <h1>Fill one form. The shop goes online.</h1>
-      <p>Website, WhatsApp booking, Google review QR, offer posters and a weekly report in Hindi. We set it up with the owner in about 20 minutes.</p>
+    <div class="hero-card">
+      <h3>Ek setup mein sab kuch</h3>
+      <div class="hc-sub">What every shop gets — the same fixed package, every client.</div>
+      <div class="hc-row"><span class="hc-ico">🌐</span><span>One-page website<small>Photos, services, prices, live open/closed</small></span><span class="hc-tag">LIVE DEMO ↓</span></div>
+      <div class="hc-row"><span class="hc-ico">💬</span><span>WhatsApp booking<small>One tap, customer's message already written</small></span><span class="hc-tag">INCLUDED</span></div>
+      <div class="hc-row"><span class="hc-ico">⭐</span><span>Review QR poster<small>Counter par rakho, khush graahak review de</small></span><span class="hc-tag">INCLUDED</span></div>
+      <div class="hc-row"><span class="hc-ico">📍</span><span>Google profile, completed<small>Timings, photos, services, map listing</small></span><span class="hc-tag">INCLUDED</span></div>
+      <div class="hc-row"><span class="hc-ico">🎉</span><span>Offer posters<small>Festival &amp; discount posters, shop ke rang mein</small></span><span class="hc-tag">INCLUDED</span></div>
     </div>
-    <div class="awning" aria-hidden="true"></div>
-  </header>
+  </div>
+</header>
 
-  <main class="wrap layout">
-    <form id="form" class="form" autocomplete="off" novalidate>
-      <div class="progress">
-        <div class="progress-text"><strong id="progLabel"></strong><button type="button" id="nextMissing" class="link"></button></div>
-        <div class="meter"><i id="progBar"></i></div>
-      </div>
+<!-- ============ VOICE + FORM + PREVIEW ============ -->
+<section id="demo">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="kicker">The hero feature · Voice-first setup</div>
+      <h2>Owner bolta hai.<br>Dukaan online ho jaati hai.</h2>
+      <p>Small-town owners don't fill English forms — they talk. Press the mic and speak in Hindi, or tap the sample. Watch the form fill itself and the shop's website appear on the phone, live.</p>
+    </div>
 
-      <fieldset>
-        <legend>Shop</legend>
-        <label>Business name<input name="name" maxlength="50" placeholder="e.g. Sharma Salon"></label>
-        <label>Category
-          <select name="category">
-            <option value="gym">Gym</option>
-            <option value="salon">Salon</option>
-            <option value="cafe">Cafe</option>
-            <option value="coaching">Coaching institute</option>
-            <option value="shop">Retail shop</option>
-            <option value="other">Other</option>
-          </select>
-        </label>
-        <label>Tagline<input name="tagline" maxlength="90" placeholder="One line about the shop"></label>
-        <label>Services and prices
-          <textarea name="services" rows="6" maxlength="900" placeholder="Haircut - 150&#10;Beard trim - 80"></textarea>
-          <small>One per line, like: Haircut - 150</small>
-        </label>
-      </fieldset>
-
-      <fieldset>
-        <legend>Timings</legend>
-        <div class="two">
-          <label>Opens<input type="time" name="open"></label>
-          <label>Closes<input type="time" name="close"></label>
-        </div>
-        <div class="days" id="days" role="group" aria-label="Open days"></div>
-      </fieldset>
-
-      <fieldset>
-        <legend>Contact and offer</legend>
-        <label>WhatsApp number<input name="phone" inputmode="tel" maxlength="16" placeholder="10 digit mobile number"><small class="err" id="phoneErr" role="status"></small></label>
-        <label>Address<textarea name="address" rows="2" maxlength="160" placeholder="Shop, road, town"></textarea></label>
-        <label>Google review link<input name="review" inputmode="url" maxlength="400" placeholder="https://g.page/r/.../review"><small class="err" id="reviewErr" role="status"></small></label>
-        <label>Current offer<input name="offer" maxlength="80" placeholder="e.g. 20% off on all haircuts"></label>
-        <label>Offer valid till<input name="offerTill" maxlength="40" placeholder="e.g. 31 January"></label>
-      </fieldset>
-
-      <fieldset>
-        <legend>This shop and its competitor</legend>
-        <p class="hint">Copy these from both Google profiles.</p>
-        <div class="compare-grid">
-          <span></span><b>This shop</b><b>Competitor</b>
-          <span>Google reviews</span><input type="number" min="0" max="99999" name="myReviews" aria-label="This shop's Google reviews"><input type="number" min="0" max="99999" name="coReviews" aria-label="Competitor's Google reviews">
-          <span>Rating</span><input type="number" min="0" max="5" step="0.1" name="myRating" aria-label="This shop's rating"><input type="number" min="0" max="5" step="0.1" name="coRating" aria-label="Competitor's rating">
-          <span>Has a website</span><input type="checkbox" name="mySite" aria-label="This shop has a website"><input type="checkbox" name="coSite" aria-label="Competitor has a website">
-          <span>Instagram active</span><input type="checkbox" name="myInsta" aria-label="This shop is active on Instagram"><input type="checkbox" name="coInsta" aria-label="Competitor is active on Instagram">
-        </div>
-      </fieldset>
-      <p class="hint">Saved in this browser only. Nothing is sent to a server.</p>
-    </form>
-
-    <section id="workspace" class="work" tabindex="-1" aria-label="Preview">
-      <div class="work-head">
-        <div class="tabs" role="tablist" aria-label="What the shop gets">
-          <button type="button" role="tab" id="t-gap" aria-controls="p-gap">Gap report</button>
-          <button type="button" role="tab" id="t-site" aria-controls="p-site">Website</button>
-          <button type="button" role="tab" id="t-qr" aria-controls="p-qr">Review QR</button>
-          <button type="button" role="tab" id="t-offer" aria-controls="p-offer">Offer poster</button>
-          <button type="button" role="tab" id="t-google" aria-controls="p-google">Google profile</button>
-          <button type="button" role="tab" id="t-report" aria-controls="p-report">Hindi report</button>
-        </div>
-      </div>
-      <p class="demo-note" id="demoNote"><b>Demo</b> <span>Sample shop. All names, numbers and prices here are examples.</span></p>
-
-      <div class="panel" role="tabpanel" id="p-gap" aria-labelledby="t-gap">
-        <h2 id="gapTitle"></h2>
-        <p class="lead" id="gapLead"></p>
-        <div class="gap-top">
-          <div>
-            <h3>Google reviews</h3>
-            <div class="bars" id="barsReviews"></div>
-            <h3>Rating out of 5</h3>
-            <div class="bars" id="barsRating"></div>
+    <div class="demo-grid">
+      <div>
+        <div class="voice-box reveal">
+          <h3>🎙️ <span class="gold">Boliye</span> — aapki dukaan ke baare mein</h3>
+          <p>Try: <em>“Meri dukaan ka naam Star Gym hai, subah 5 se raat 10 khulti hai, monthly fees 3000 rupaye.”</em> Works in Chrome/Edge with mic permission. No mic? The sample button shows the exact same flow.</p>
+          <div class="voice-row">
+            <button class="mic-btn" id="micBtn" aria-label="Start voice input">🎙️</button>
+            <div>
+              <div class="mic-label" id="micLabel">Mic dabao aur Hindi mein bolo</div>
+              <div class="mic-hint" id="micHint">Speech stays in your browser (Web Speech API, hi-IN).</div>
+            </div>
+            <button class="sample-btn" id="sampleVoiceBtn">▶ Try sample voice</button>
           </div>
-          <div>
-            <h3>Online presence score</h3>
-            <div class="scores" id="scores"></div>
-            <details><summary>How the score is worked out</summary>
-              <p>Out of 100. Reviews 40 (compared with whichever shop has more), rating 20, website 20, active Instagram 20.</p>
-            </details>
-          </div>
+          <div class="transcript" id="transcript"><span class="ph">Aapki awaaz yahan likhi jayegi… (your words will appear here)</span></div>
+          <div class="filled-note" id="filledNote"></div>
         </div>
-        <table class="checks" id="checks"></table>
-        <div class="catchup">
-          <h3>How long to catch up on reviews?</h3>
-          <label for="pace">New reviews a week <output id="paceOut"></output></label>
-          <input type="range" id="pace" min="1" max="30" value="8">
-          <p id="catchText"></p>
-          <small>Simple arithmetic, not a promise. It assumes the competitor stays where it is today.</small>
-        </div>
-        <h3>How Dukaan Dost closes this gap</h3>
-        <ul class="plan" id="plan"></ul>
-        <div class="actions"><button type="button" class="btn" id="gapShare">Send this report on WhatsApp</button><button type="button" class="btn ghost" id="gapPrint">Print report</button></div>
-      </div>
 
-      <div class="panel" role="tabpanel" id="p-site" aria-labelledby="t-site" hidden>
-        <div class="actions tight">
-          <button type="button" class="btn" id="siteOpen">Open full page</button>
-          <button type="button" class="btn ghost" id="siteCopy">Copy share link</button>
-          <button type="button" class="btn ghost" id="siteDownload">Download website file</button>
-          <div class="seg" role="group" aria-label="Preview size"><button type="button" data-view="desk" aria-pressed="true">Desktop</button><button type="button" data-view="phone" aria-pressed="false">Phone</button></div>
+        <div class="preset-row" role="tablist" aria-label="Sample shops">
+          <button class="preset active" data-preset="gym">🏋️ Gym sample</button>
+          <button class="preset" data-preset="salon">💇 Salon sample</button>
+          <button class="preset" data-preset="cafe">☕ Café sample</button>
+          <button class="preset" data-preset="kirana">🛒 Kirana sample</button>
         </div>
-        <div class="browser" id="browser">
-          <div class="browser-bar"><i></i><i></i><i></i><span id="slug"></span></div>
-          <iframe id="siteFrame" title="Website preview" sandbox="allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox"></iframe>
-        </div>
-        <p class="hint">The dukaandost.in address is a preview of the planned link. The share link and the downloaded file both work today.</p>
-      </div>
 
-      <div class="panel" role="tabpanel" id="p-qr" aria-labelledby="t-qr" hidden>
-        <div class="poster-row">
-          <div class="poster" id="qrWrap"><canvas id="qrCanvas" width="1240" height="1754" role="img" aria-label="Google review QR poster"></canvas></div>
-          <div class="side">
-            <h2>Counter poster for reviews</h2>
-            <p>Print it on A4 and keep it at the billing counter. Customers scan it and land on the review page.</p>
-            <p id="qrStatus" class="status-line" role="status"></p>
-            <div class="actions col"><button type="button" class="btn" id="qrDown">Download poster</button><button type="button" class="btn ghost" id="qrPrint">Print poster</button><button type="button" class="btn ghost" id="qrTest">Open review link</button></div>
-            <h3>Message to send after a visit</h3>
-            <p class="copybox" id="reviewMsg" lang="hi"></p>
-            <button type="button" class="link" data-copy="reviewMsg">Copy message</button>
-            <p class="hint">We ask every customer for an honest review. No fake reviews, and no gifts in exchange for one.</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="panel" role="tabpanel" id="p-offer" aria-labelledby="t-offer" hidden>
-        <div class="poster-row">
-          <div class="poster offer"><canvas id="offerCanvas" width="1080" height="1350" role="img" aria-label="Offer poster"></canvas></div>
-          <div class="side">
-            <h2>Offer and festival poster</h2>
-            <p>The offer text comes from the form. Pick an occasion and the poster changes to match.</p>
-            <label>Occasion
-              <select id="festival">
-                <option value="none">Everyday offer</option>
-                <option value="newyear">New Year</option>
-                <option value="sankranti">Makar Sankranti</option>
-                <option value="holi">Holi</option>
-                <option value="teej">Teej</option>
-                <option value="rakhi">Raksha Bandhan</option>
-                <option value="diwali">Diwali</option>
+        <form class="card reveal" id="setupForm" autocomplete="off">
+          <div class="form-grid">
+            <div class="field" id="f-name"><label for="inName">Business name</label><input id="inName" type="text"></div>
+            <div class="field" id="f-cat"><label for="inCat">Category</label>
+              <select id="inCat">
+                <option value="gym">Gym / Fitness</option>
+                <option value="salon">Salon / Beauty</option>
+                <option value="cafe">Café / Restaurant</option>
+                <option value="kirana">Kirana / Retail</option>
+                <option value="coaching">Coaching Institute</option>
               </select>
-            </label>
-            <div class="seg" role="group" aria-label="Poster colour"><button type="button" data-tone="teal" aria-pressed="true">Teal</button><button type="button" data-tone="amber" aria-pressed="false">Amber</button></div>
-            <div class="actions col"><button type="button" class="btn" id="offerDown">Download poster</button><button type="button" class="btn ghost" id="offerPrint">Print poster</button></div>
-            <p class="hint">Sized 4:5, so it fits an Instagram post and WhatsApp status.</p>
+            </div>
+            <div class="field full" id="f-tag"><label for="inTag">Tagline</label><input id="inTag" type="text"></div>
+            <div class="field full" id="f-svc"><label for="inSvc">Services &amp; prices — one per line</label><textarea id="inSvc"></textarea></div>
+            <div class="field" id="f-open"><label for="inOpen">Opens</label><input id="inOpen" type="time"></div>
+            <div class="field" id="f-close"><label for="inClose">Closes</label><input id="inClose" type="time"></div>
+            <div class="field" id="f-wa"><label for="inWa">WhatsApp number</label><input id="inWa" type="tel" inputmode="tel"></div>
+            <div class="field" id="f-offer"><label for="inOffer">Current offer</label><input id="inOffer" type="text"></div>
+            <div class="field full" id="f-addr"><label for="inAddr">Address</label><input id="inAddr" type="text"></div>
           </div>
-        </div>
+          <p class="sample-note">ℹ️ Sample/demo data — names, numbers and prices above are examples for demonstration. In a real setup these come from the owner's voice and shop photos, and the owner approves everything on WhatsApp before it goes live.</p>
+        </form>
       </div>
 
-      <div class="panel" role="tabpanel" id="p-google" aria-labelledby="t-google" hidden>
-        <h2>Google profile kit</h2>
-        <p class="lead">Ready text to paste into Google Business Profile, plus the steps we finish with the owner.</p>
-        <div class="kit">
-          <div>
-            <h3>Business description</h3>
-            <p class="copybox" id="gDesc"></p>
-            <button type="button" class="link" data-copy="gDesc">Copy description</button>
-            <h3>Services</h3>
-            <p class="copybox" id="gServ"></p>
-            <button type="button" class="link" data-copy="gServ">Copy services</button>
-            <h3>Reply to a review</h3>
-            <p class="copybox" id="gReply" lang="hi"></p>
-            <button type="button" class="link" data-copy="gReply">Copy reply</button>
-          </div>
-          <div>
-            <h3 id="gCount"></h3>
-            <div id="gChecks" class="ticks"></div>
+      <div class="phone-wrap reveal">
+        <div class="phone">
+          <div class="phone-screen">
+            <div class="notch"></div>
+            <div class="pv-scroll">
+              <div class="pv-hero" id="pvHero">
+                <div class="pv-cat" id="pvCat">Gym · Jhunjhunu</div>
+                <h3 id="pvName">Star Gym</h3>
+                <div class="pv-tag" id="pvTag">Stop wishing. Start doing.</div>
+                <div class="pv-badges">
+                  <span class="pv-badge" id="pvStatus">● Open now</span>
+                  <span class="pv-badge" id="pvHours">5 AM – 10 PM</span>
+                  <span class="pv-badge">⭐ Google par rate karein</span>
+                </div>
+              </div>
+              <div class="pv-body">
+                <div class="pv-offer" id="pvOffer">🎉 New Year Offer — Admission FREE</div>
+                <div class="pv-sec" id="pvSvcTitle">Membership &amp; Services</div>
+                <div id="pvSvc"></div>
+                <div class="pv-sec">Dukaan ki jaankari</div>
+                <div class="pv-meta">
+                  <span>🕐 <span id="pvMetaHours"></span></span>
+                  <span>📍 <span id="pvMetaAddr"></span></span>
+                  <span>📞 <span id="pvMetaPhone"></span></span>
+                </div>
+                <div class="pv-sec">Kyun hum?</div>
+                <div class="pv-meta">
+                  <span>✅ Saaf-suthri jagah, sahi daam</span>
+                  <span>✅ WhatsApp par turant booking</span>
+                  <span>✅ Pehli baar aane walon ke liye trial</span>
+                </div>
+              </div>
+            </div>
+            <div class="pv-sticky">
+              <a class="pv-wa" id="pvWa" href="#" target="_blank" rel="noopener">💬 WhatsApp par book karein</a>
+              <a class="pv-icon" id="pvCall" href="#" aria-label="Call">📞</a>
+              <a class="pv-icon" id="pvDir" href="#" target="_blank" rel="noopener" aria-label="Directions">🧭</a>
+            </div>
           </div>
         </div>
+        <p class="phone-cap">📱 Live preview — form badlo, website turant badalti hai</p>
       </div>
+    </div>
+  </div>
+</section>
 
-      <div class="panel" role="tabpanel" id="p-report" aria-labelledby="t-report" hidden>
-        <div class="report-row">
-          <div>
-            <h2>This week</h2>
-            <p class="hint">Example numbers. Change them and the message updates.</p>
-            <div class="tiles" id="tiles"></div>
-            <div class="report-grid" id="reportInputs"></div>
-          </div>
-          <div class="phone" aria-label="WhatsApp message preview">
-            <div class="phone-head"><span class="avatar">DD</span><div><b>Dukaan Dost</b><small>Weekly report, demo</small></div></div>
-            <div class="chat"><div class="bubble"><p id="hindi" lang="hi"></p><time>9:00 am</time></div></div>
-          </div>
+<!-- ============ POSTERS ============ -->
+<section id="posters" class="alt">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="kicker">Counter se customer tak</div>
+      <h2>Review QR &amp; offer posters,<br>ready to print.</h2>
+      <p>Happy customers rarely review on their own — a QR on the counter makes it one scan. Offer posters keep the shop looking alive on WhatsApp and Instagram. No fake reviews, ever: only real customers, asked politely.</p>
+    </div>
+    <div class="poster-grid">
+      <div class="poster-col reveal">
+        <div class="field">
+          <label for="inReview">Google review link</label>
+          <input id="inReview" type="url" value="https://g.page/r/example-shop/review">
         </div>
-        <div class="actions">
-          <button type="button" class="btn" id="repSend">Send on WhatsApp</button>
-          <button type="button" class="btn ghost" data-copy="hindi">Copy message</button>
-          <button type="button" class="btn ghost" id="repSpeak">Listen in Hindi</button>
+        <div class="poster poster-qr" id="qrPoster">
+          <div class="p-kicker">Aapka anubhav kaisa raha?</div>
+          <h3 id="qrShop">Star Gym</h3>
+          <div class="stars">★★★★★</div>
+          <div class="qr-holder" id="qrHolder"></div>
+          <div class="p-scan hindi">Scan karke review dein 🙏</div>
+          <div class="p-small">Camera se scan karein · 30 second lagenge<br><span id="qrAddr"></span></div>
         </div>
+        <div class="poster-actions">
+          <button class="btn btn-dark" id="dlQr">⬇ Download poster</button>
+          <button class="btn btn-line" onclick="window.print()">🖨 Print</button>
+        </div>
+        <p class="sample-note">Demo review link — real setup mein dukaan ke asli Google profile ka link lagta hai.</p>
       </div>
-    </section>
-  </main>
+      <div class="poster-col reveal">
+        <div class="field">
+          <label for="inValid">Offer valid till</label>
+          <input id="inValid" type="text" value="31 January tak">
+        </div>
+        <div class="poster poster-offer" id="offerPoster">
+          <div class="p-kicker">🎉 Special Offer 🎉</div>
+          <h3 id="offHead">New Year Offer — Admission FREE</h3>
+          <div class="p-shop" id="offShop">Star Gym</div>
+          <div class="p-cta" id="offCta">WhatsApp par book karein →</div>
+          <div class="p-valid" id="offValid">⏰ Sirf 31 January tak · <span id="offAddr"></span></div>
+        </div>
+        <div class="poster-actions">
+          <button class="btn btn-dark" id="dlOffer">⬇ Download poster</button>
+          <button class="btn btn-line" onclick="window.print()">🖨 Print</button>
+        </div>
+        <p class="sample-note">Offer upar wale form se aata hai — offer badlo, poster khud badal jayega.</p>
+      </div>
+    </div>
+  </div>
+</section>
 
-  <footer class="wrap foot">
-    <p>Built by Ujjawal Chananiya, Team Alpha Elite, Seth Motilal PG College, Jhunjhunu.</p>
-    <p><a href="https://github.com/Elite-ujju/dukaan-dost" target="_blank" rel="noopener">Source code on GitHub</a></p>
-  </footer>
-  <button type="button" id="toPreview" class="to-preview">See preview</button>
-</div>
+<!-- ============ GAP REPORT ============ -->
+<section id="gap">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="kicker">Competitor Gap Report</div>
+      <h2>“Aap: 30 reviews.<br>Saamne wala: 232.”</h2>
+      <p>That one number makes the problem impossible to ignore. This is the report we show the owner first — copied from both Google profiles, simple arithmetic, no promises.</p>
+    </div>
+    <div class="gap-grid">
+      <div class="card reveal">
+        <div class="gap-inputs">
+          <div class="gap-col-head">🏪 Aapki dukaan</div>
+          <div class="gap-col-head">⚔️ Competitor</div>
+          <div class="field"><label for="gOwnRev">Google reviews</label><input id="gOwnRev" type="number" min="0" value="30"></div>
+          <div class="field"><label for="gCompRev">Google reviews</label><input id="gCompRev" type="number" min="0" value="232"></div>
+          <div class="field"><label for="gOwnRate">Rating (out of 5)</label><input id="gOwnRate" type="number" min="0" max="5" step="0.1" value="4.7"></div>
+          <div class="field"><label for="gCompRate">Rating (out of 5)</label><input id="gCompRate" type="number" min="0" max="5" step="0.1" value="4.5"></div>
+        </div>
+        <div class="check-row">
+          <label><input type="checkbox" id="gOwnWeb"> Aapki website hai</label>
+          <label><input type="checkbox" id="gOwnInsta"> Instagram active hai</label>
+        </div>
+        <div class="field" style="margin-top:16px">
+          <label for="gPerWeek">Naye reviews har hafte (QR poster se)</label>
+          <input id="gPerWeek" type="number" min="1" value="5">
+        </div>
+        <p class="sample-note">Example numbers from real Jhunjhunu fieldwork (a strong gym vs its competitor). Score: reviews 40 · rating 20 · website 20 · active Instagram 20.</p>
+      </div>
+      <div class="card reveal">
+        <div class="score-ring">
+          <div class="ring" id="scoreRing" style="--p:0"><div class="ring-in"><div><div class="n" id="scoreNum">0</div><div class="l">Online score /100</div></div></div></div>
+          <div>
+            <h3 class="serif" style="font-size:1.4rem;color:var(--ink)" id="scoreHead">Online presence score</h3>
+            <p style="color:var(--muted);font-size:.95rem" id="scoreSub"></p>
+          </div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-lab"><span>🏪 Aapke reviews</span><span id="ownRevLab">30</span></div>
+          <div class="bar"><i class="own" id="ownBar" style="width:0%"></i></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-lab"><span>⚔️ Competitor ke reviews</span><span id="compRevLab">232</span></div>
+          <div class="bar"><i class="comp" id="compBar" style="width:0%"></i></div>
+        </div>
+        <div class="gap-verdict" id="gapVerdict"></div>
+      </div>
+    </div>
+  </div>
+</section>
 
-<div id="live" hidden></div>
-<div id="printArea" aria-hidden="true"></div>
-<div id="toast" role="status" aria-live="polite"></div>
+<!-- ============ DASHBOARD ============ -->
+<section id="dashboard" class="alt">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="kicker">Owner dashboard · WhatsApp report</div>
+      <h2>Dashboard nahi khulega.<br>WhatsApp par report aayegi.</h2>
+      <p>Owners live on WhatsApp, not in English dashboards. Every week, three lines in Hindi: kitni enquiries, kitne naye reviews, aage kya. Sample report below — numbers are illustrative.</p>
+    </div>
+    <div class="dash-grid">
+      <div class="wa-chat reveal">
+        <div class="wa-head">
+          <span class="wa-ava">🏪</span>
+          <span><b>Dukaan Dost</b><small>online · har somvaar report</small></span>
+        </div>
+        <div class="bubble hindi">
+          <div class="b-title">📊 <span id="waShop">Star Gym</span> — is hafte ki report</div>
+          <ul>
+            <li>💬 <b>12 enquiries</b> WhatsApp par aayi</li>
+            <li>⭐ <b>5 naye reviews</b> Google par mile (kul 35)</li>
+            <li>📞 <b>8 calls</b> website se aayi</li>
+            <li>🎉 Offer poster <b>340 logo</b> ne dekha</li>
+            <li>👉 Agla kadam: Diwali offer poster taiyaar hai, bheju?</li>
+          </ul>
+          <div class="b-time">Somvaar, 10:02 AM ✓✓</div>
+        </div>
+        <p class="sample-note" style="margin-top:14px">Sample report — asal numbers dukaan ke asli enquiries aur reviews se aate hain.</p>
+      </div>
+      <div class="dash-stats reveal">
+        <div class="dash-stat"><div class="n">12 <span class="up">▲ 4</span></div><div class="l">WhatsApp enquiries is hafte</div></div>
+        <div class="dash-stat"><div class="n">35 <span class="up">▲ 5</span></div><div class="l">Google reviews (kul)</div></div>
+        <div class="dash-stat"><div class="n">4.7★</div><div class="l">Google rating</div></div>
+        <div class="dash-stat"><div class="n" id="dashScore">—</div><div class="l">Online presence score /100</div></div>
+      </div>
+    </div>
 
-<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" integrity="sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k" crossorigin="anonymous"></script>
-<script src="script.js"></script>
+    <div class="sec-head reveal" style="margin-top:64px">
+      <div class="kicker">How it works</div>
+      <h2>20 minute. Chaar kadam.</h2>
+    </div>
+    <div class="how">
+      <div class="step reveal"><div class="num">1</div><h3>Gap Report dikhao</h3><p>Owner apne reviews vs saamne wali dukaan ke reviews dekhta hai. Problem saaf dikhti hai.</p></div>
+      <div class="step reveal"><div class="num">2</div><h3>Hindi mein bolo</h3><p>Owner 5 minute bolta hai, dukaan ki photos deta hai. AI website, profile aur posters taiyaar karta hai.</p></div>
+      <div class="step reveal"><div class="num">3</div><h3>Sab live</h3><p>Website, WhatsApp booking, Google profile, review QR — owner WhatsApp par approve karta hai, sab live.</p></div>
+      <div class="step reveal"><div class="num">4</div><h3>Hafte ki report</h3><p>Enquiries, calls aur review growth — teen line Hindi mein, har somvaar WhatsApp par.</p></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <div class="logo"><span class="logo-mark">🏪</span><span>Dukaan Dost<small>Har dukaan, online</small></span></div>
+        <p class="foot-note">Built from real fieldwork in Jhunjhunu, Rajasthan — a gym's demo website, 12 salons pitched with real sample packs. This page is a working prototype: voice setup, live preview, posters and gap report all run in your browser. Sample shops, numbers and report figures are labelled as samples; no fake reviews, no customer guarantees — ever.</p>
+      </div>
+      <div class="foot-meta">
+        <span>Team <b>Alpha Elite</b></span>
+        <span><b>Ujjawal Chananiya</b></span>
+        <span>BCA 1st Year</span>
+        <span>Seth Motilal PG College, Jhunjhunu</span>
+        <span>OpenVerse '26 · Round 3 Demo</span>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>Dukaan Dost — one-tap online presence for small local businesses.</span>
+      <span class="hindi">हर दुकान, ऑनलाइन।</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+"use strict";
+var $ = function(id){ return document.getElementById(id); };
+
+/* ---------------- Presets (sample data) ---------------- */
+var PRESETS = {
+  gym: {
+    name:"Star Gym", cat:"gym", tag:"Stop wishing. Start doing.",
+    svc:"Monthly Membership - ₹3,000\n3 Months Membership - ₹7,000\n6 Months Membership - ₹12,000\n1 Year Membership - ₹18,000\nPersonal Training - ₹5,000/month\nFree Trial Session - ₹0",
+    open:"05:00", close:"22:00", wa:"919999999999",
+    offer:"New Year Offer — Admission FREE", addr:"Maan Nagar, Road No. 2, Jhunjhunu",
+    hero:"linear-gradient(160deg,rgba(6,35,28,.25),rgba(6,35,28,.88)),radial-gradient(420px 260px at 80% 0%,#d9a93b 0%,#8a6a1d 45%,#0e4536 100%)",
+    svcTitle:"Membership & Services"
+  },
+  salon: {
+    name:"Glow Beauty Salon", cat:"salon", tag:"Sundarta, bina intezaar ke.",
+    svc:"Haircut & Styling - ₹299\nBridal Makeup - ₹4,999\nParty Makeup - ₹999\nFacial (Gold) - ₹799\nHair Spa - ₹599\nMehndi - ₹251 se shuru",
+    open:"09:00", close:"20:00", wa:"919999999999",
+    offer:"Festive Offer — Facial par 30% OFF", addr:"Housing Board Colony, Jhunjhunu",
+    hero:"linear-gradient(160deg,rgba(60,20,35,.25),rgba(60,20,35,.88)),radial-gradient(420px 260px at 80% 0%,#e8a2b8 0%,#a04a68 45%,#4a1e30 100%)",
+    svcTitle:"Services & Prices"
+  },
+  cafe: {
+    name:"Chai Sutta Café", cat:"cafe", tag:"Doston ke saath, chai ke saath.",
+    svc:"Masala Chai - ₹30\nCold Coffee - ₹99\nVeg Burger - ₹79\nWhite Sauce Pasta - ₹149\nMaggi (Masala) - ₹60\nBrownie with Ice Cream - ₹129",
+    open:"10:00", close:"23:00", wa:"919999999999",
+    offer:"Happy Hours — 4 se 7 baje, dusri chai FREE", addr:"Station Road, Jhunjhunu",
+    hero:"linear-gradient(160deg,rgba(46,26,10,.25),rgba(46,26,10,.9)),radial-gradient(420px 260px at 80% 0%,#e0a458 0%,#9a5f28 45%,#3a2410 100%)",
+    svcTitle:"Menu & Prices"
+  },
+  kirana: {
+    name:"Sharma Kirana Store", cat:"kirana", tag:"Ghar ka saaman, ghar tak.",
+    svc:"Atta 10kg - ₹420\nChawal 5kg - ₹340\nSarso Tel 1L - ₹165\nCheeni 1kg - ₹45\nDoodh 1L - ₹56\nHome Delivery (₹300+ order) - FREE",
+    open:"07:00", close:"21:30", wa:"919999999999",
+    offer:"₹500+ order par home delivery FREE", addr:"Purani Mandi, Jhunjhunu",
+    hero:"linear-gradient(160deg,rgba(10,45,20,.25),rgba(10,45,20,.9)),radial-gradient(420px 260px at 80% 0%,#8fce62 0%,#4a8a2e 45%,#173d1e 100%)",
+    svcTitle:"Roz ka saaman"
+  }
+};
+var CAT_LABEL = {gym:"Gym",salon:"Salon",cafe:"Café",kirana:"Kirana Store",coaching:"Coaching Institute"};
+
+function applyPreset(key){
+  var p = PRESETS[key]; if(!p) return;
+  $("inName").value=p.name; $("inCat").value=p.cat; $("inTag").value=p.tag;
+  $("inSvc").value=p.svc; $("inOpen").value=p.open; $("inClose").value=p.close;
+  $("inWa").value=p.wa; $("inOffer").value=p.offer; $("inAddr").value=p.addr;
+  document.querySelectorAll(".preset").forEach(function(b){
+    b.classList.toggle("active", b.getAttribute("data-preset")===key);
+  });
+  render();
+}
+document.querySelectorAll(".preset").forEach(function(b){
+  b.addEventListener("click", function(){ applyPreset(b.getAttribute("data-preset")); });
+});
+
+/* ---------------- Helpers ---------------- */
+function fmtTime(t){
+  if(!t) return "";
+  var parts=t.split(":"), h=parseInt(parts[0],10), m=parts[1]||"00";
+  var ap = h>=12 ? "PM" : "AM"; var h12 = h%12; if(h12===0) h12=12;
+  return h12 + (m!=="00" ? ":"+m : "") + " " + ap;
+}
+function esc(s){ return String(s||"").replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function isOpenNow(open,close){
+  if(!open||!close) return null;
+  var now=new Date(), cur=now.getHours()*60+now.getMinutes();
+  var o=open.split(":"), c=close.split(":");
+  var om=parseInt(o[0],10)*60+parseInt(o[1]||"0",10);
+  var cm=parseInt(c[0],10)*60+parseInt(c[1]||"0",10);
+  if(cm<=om) cm+=1440;
+  return cur>=om && cur<cm;
+}
+
+/* ---------------- Live preview + posters ---------------- */
+function render(){
+  var name=$("inName").value.trim()||"Aapki Dukaan";
+  var cat=$("inCat").value, tag=$("inTag").value.trim();
+  var open=$("inOpen").value, close=$("inClose").value;
+  var wa=$("inWa").value.replace(/[^0-9]/g,"");
+  var offer=$("inOffer").value.trim(), addr=$("inAddr").value.trim();
+
+  var preset = PRESETS[cat];
+  $("pvHero").style.background = preset ? preset.hero : PRESETS.gym.hero;
+  $("pvCat").textContent = (CAT_LABEL[cat]||"Business") + " · Jhunjhunu";
+  $("pvName").textContent = name;
+  $("pvTag").textContent = tag;
+  var hours = fmtTime(open)+" – "+fmtTime(close);
+  $("pvHours").textContent = "🕐 "+hours;
+  var openNow = isOpenNow(open,close);
+  var st=$("pvStatus");
+  if(openNow===null){ st.textContent="● Timing set karein"; st.className="pv-badge"; }
+  else if(openNow){ st.textContent="● Abhi khula hai"; st.className="pv-badge open"; }
+  else { st.textContent="● Abhi band hai"; st.className="pv-badge closed"; }
+
+  $("pvOffer").style.display = offer ? "block" : "none";
+  $("pvOffer").textContent = "🎉 "+offer;
+  $("pvSvcTitle").textContent = preset ? preset.svcTitle : "Services & Prices";
+
+  var lines=$("inSvc").value.split("\n").map(function(s){return s.trim();}).filter(Boolean);
+  $("pvSvc").innerHTML = lines.map(function(line){
+    var idx=line.lastIndexOf("-");
+    if(idx>0){
+      return '<div class="pv-svc"><span>'+esc(line.slice(0,idx).trim())+'</span><b>'+esc(line.slice(idx+1).trim())+'</b></div>';
+    }
+    return '<div class="pv-svc"><span>'+esc(line)+'</span></div>';
+  }).join("") || '<div class="pv-svc"><span>Services jald aa rahi hain</span></div>';
+
+  $("pvMetaHours").textContent = hours + " (roz)";
+  $("pvMetaAddr").textContent = addr;
+  $("pvMetaPhone").textContent = wa ? "+"+wa : "—";
+
+  var msg = "Namaste " + name + "! Mujhe booking / jaankari chahiye. (Dukaan Dost website se)";
+  $("pvWa").href = "https://wa.me/" + (wa||"919999999999") + "?text=" + encodeURIComponent(msg);
+  $("pvCall").href = "tel:+" + (wa||"919999999999");
+  $("pvDir").href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(name+" "+addr);
+
+  /* posters + dashboard */
+  $("qrShop").textContent=name; $("qrAddr").textContent=addr;
+  $("offHead").textContent=offer||"Special Offer";
+  $("offShop").textContent=name; $("offAddr").textContent=addr;
+  $("offValid").firstChild.textContent = "⏰ Sirf " + ($("inValid").value.trim()||"kuch din") + " tak · ";
+  $("offerPoster").style.background = preset ? preset.hero : PRESETS.gym.hero;
+  $("waShop").textContent=name;
+  drawQR();
+}
+["inName","inCat","inTag","inSvc","inOpen","inClose","inWa","inOffer","inAddr","inValid"].forEach(function(id){
+  $(id).addEventListener("input", render);
+  $(id).addEventListener("change", render);
+});
+
+/* ---------------- QR ---------------- */
+var qrObj=null;
+function drawQR(){
+  var holder=$("qrHolder");
+  var link=$("inReview").value.trim()||"https://g.page/r/example-shop/review";
+  holder.innerHTML="";
+  if(window.QRCode){
+    try{
+      qrObj=new QRCode(holder,{text:link,width:160,height:160,correctLevel:QRCode.CorrectLevel.M});
+      return;
+    }catch(e){ /* fall through */ }
+  }
+  holder.innerHTML='<div style="width:160px;height:160px;display:grid;place-items:center;border:2px dashed #d9a93b;border-radius:12px;color:#7a5a10;font-weight:700;font-size:.85rem;padding:12px">QR yahan banega<br>(internet chahiye)</div>';
+}
+$("inReview").addEventListener("input", drawQR);
+
+/* ---------------- Poster download ---------------- */
+function downloadPoster(elId, filename){
+  var el=$(elId);
+  if(window.html2canvas){
+    html2canvas(el,{scale:2,useCORS:true,backgroundColor:null}).then(function(canvas){
+      var a=document.createElement("a");
+      a.download=filename; a.href=canvas.toDataURL("image/png"); a.click();
+    }).catch(function(){ window.print(); });
+  } else { window.print(); }
+}
+$("dlQr").addEventListener("click", function(){ downloadPoster("qrPoster","dukaan-dost-review-qr-poster.png"); });
+$("dlOffer").addEventListener("click", function(){ downloadPoster("offerPoster","dukaan-dost-offer-poster.png"); });
+
+/* ---------------- Voice parsing ---------------- */
+function flash(fieldId){
+  var f=$(fieldId); if(!f) return;
+  f.classList.add("flash");
+  setTimeout(function(){ f.classList.remove("flash"); }, 2200);
+}
+function titleCase(s){
+  return s.replace(/\w\S*/g,function(w){ return w.charAt(0).toUpperCase()+w.slice(1); });
+}
+function parseVoice(raw){
+  var text=" "+raw.toLowerCase().replace(/\s+/g," ").trim()+" ";
+  var filled=[];
+
+  /* business name: "naam X hai" / "name X hai" */
+  var m=text.match(/(?:naam|name)\s+(.+?)\s+hai\b/);
+  if(m && m[1].length>=2 && m[1].length<=40){
+    $("inName").value=titleCase(m[1].trim());
+    filled.push("dukaan ka naam"); flash("f-name");
+  }
+  /* category by keyword */
+  var cats=[["gym",/\b(gym|fitness|workout)\b/],["salon",/\b(salon|parlour|parlor|beauty|makeup)\b/],
+            ["cafe",/\b(cafe|café|coffee|chai|restaurant|hotel)\b/],
+            ["kirana",/\b(kirana|general store|rashan|grocery)\b/],
+            ["coaching",/\b(coaching|tuition|classes|institute)\b/]];
+  for(var i=0;i<cats.length;i++){
+    if(cats[i][1].test(text)){ $("inCat").value=cats[i][0]; filled.push("category"); flash("f-cat"); break; }
+  }
+  /* timings: "subah 5 se raat 10" / "5 baje se 10 baje" */
+  function to24(hour, period){
+    hour=parseInt(hour,10);
+    if(period==="raat"||period==="sham"||period==="shaam"){ if(hour<12) hour+=12; }
+    else if(period==="dopahar"){ if(hour<12) hour+=12; }
+    else if(period==="subah"){ if(hour===12) hour=0; }
+    return (hour<10?"0":"")+hour+":00";
+  }
+  m=text.match(/(subah|dopahar|sham|shaam|raat)?\s*(\d{1,2})(?::(\d{2}))?\s*(?:baje\s*)?se\s*(subah|dopahar|sham|shaam|raat)?\s*(\d{1,2})(?::(\d{2}))?/);
+  if(m){
+    var openH=to24(m[2], m[1]||"subah");
+    var closeH=to24(m[5], m[4]||"raat");
+    if(m[3]) openH=openH.slice(0,3)+m[3];
+    if(m[6]) closeH=closeH.slice(0,3)+m[6];
+    $("inOpen").value=openH; $("inClose").value=closeH;
+    filled.push("timing ("+fmtTime(openH)+" – "+fmtTime(closeH)+")");
+    flash("f-open"); flash("f-close");
+  }
+  /* price: "monthly fees 3000 rupaye" / "fees 500" / "3000 rupaye" */
+  m=text.match(/(monthly|mahine ki|mahina|fees|price|charge)?\s*(?:fees\s*)?(\d[\d,]{1,6})\s*(?:rupaye|rupees|rs\.?|₹)/)
+     || text.match(/(?:fees|price)\s*(?:hai\s*)?(\d[\d,]{1,6})/);
+  if(m){
+    var amount=(m[2]||m[1]).replace(/,/g,"");
+    var catNow=$("inCat").value;
+    var label = /monthly|mahin/.test(text) ? (catNow==="gym"?"Monthly Membership":"Monthly Fees")
+              : (catNow==="gym"?"Membership":"Fees");
+    var priceLine=label+" - ₹"+Number(amount).toLocaleString("en-IN");
+    var svc=$("inSvc").value.split("\n").filter(Boolean);
+    var replaced=false;
+    svc=svc.map(function(line){
+      if(!replaced && line.toLowerCase().indexOf(label.toLowerCase().split(" ")[0])===0){ replaced=true; return priceLine; }
+      return line;
+    });
+    if(!replaced) svc.unshift(priceLine);
+    $("inSvc").value=svc.join("\n");
+    filled.push("fees ₹"+Number(amount).toLocaleString("en-IN")); flash("f-svc");
+  }
+  /* offer: "20 percent off / discount" */
+  m=text.match(/(\d{1,2})\s*(?:percent|%|pratishat)\s*(off|discount|chhoot)?/);
+  if(m){
+    $("inOffer").value="Special Offer — "+m[1]+"% OFF";
+    filled.push("offer"); flash("f-offer");
+  }
+  /* address: "address X hai" */
+  m=text.match(/address\s+(.+?)\s+hai\b/);
+  if(m && m[1].length>=3){ $("inAddr").value=titleCase(m[1].trim()); filled.push("address"); flash("f-addr"); }
+
+  render();
+  var note=$("filledNote");
+  if(filled.length){
+    note.textContent="✅ Awaaz se bhar gaya: "+filled.join(" · ")+" — phone preview dekho →";
+  } else {
+    note.textContent="🤔 Kuch samajh nahi aaya — naam, timing aur fees bol kar dekho, jaise sample mein hai.";
+  }
+  return filled;
+}
+
+/* sample voice: type it out, then parse — same flow as real speech */
+var SAMPLE="Meri dukaan ka naam Star Gym hai, subah 5 se raat 10 khulti hai, monthly fees 3000 rupaye";
+var typing=false;
+$("sampleVoiceBtn").addEventListener("click", function(){
+  if(typing) return; typing=true;
+  var box=$("transcript"); box.innerHTML="";
+  var span=document.createElement("span"); box.appendChild(span);
+  var cur=document.createElement("span"); cur.className="cursor"; box.appendChild(cur);
+  $("filledNote").textContent="";
+  var i=0;
+  var iv=setInterval(function(){
+    i+=2; span.textContent="“"+SAMPLE.slice(0,i);
+    if(i>=SAMPLE.length){
+      clearInterval(iv); span.textContent="“"+SAMPLE+"”"; cur.remove(); typing=false;
+      setTimeout(function(){ parseVoice(SAMPLE); }, 350);
+    }
+  }, 34);
+});
+
+/* real mic via Web Speech API */
+var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+var recog=null, listening=false;
+$("micBtn").addEventListener("click", function(){
+  if(listening && recog){ recog.stop(); return; }
+  if(!SR){
+    $("micLabel").textContent="Is browser mein mic voice nahi hai";
+    $("micHint").textContent="Chrome/Edge mein kholo, ya neeche sample voice dabao — wahi flow dikhega.";
+    $("sampleVoiceBtn").focus();
+    return;
+  }
+  recog=new SR();
+  recog.lang="hi-IN"; recog.interimResults=true; recog.continuous=false;
+  var finalText="";
+  recog.onstart=function(){
+    listening=true;
+    $("micBtn").classList.add("listening"); $("micBtn").textContent="⏹️";
+    $("micLabel").textContent="Sun raha hu… boliye 🎙️";
+    $("micHint").textContent="Naam, timing aur fees bolo. Rukne ke liye mic phir dabao.";
+    $("transcript").innerHTML='<span class="ph">Boliye…</span>';
+    $("filledNote").textContent="";
+  };
+  recog.onresult=function(ev){
+    var interim="";
+    for(var i=ev.resultIndex;i<ev.results.length;i++){
+      if(ev.results[i].isFinal) finalText+=ev.results[i][0].transcript;
+      else interim+=ev.results[i][0].transcript;
+    }
+    $("transcript").textContent="“"+(finalText+interim)+"”";
+  };
+  recog.onerror=function(ev){
+    $("micLabel").textContent="Mic se kuch gadbad hui";
+    $("micHint").textContent=(ev.error==="not-allowed"
+      ? "Mic permission nahi mili. Permission do, ya sample voice dabao."
+      : "Dobara try karo, ya sample voice dabao — wahi flow dikhega.");
+  };
+  recog.onend=function(){
+    listening=false;
+    $("micBtn").classList.remove("listening"); $("micBtn").textContent="🎙️";
+    if(finalText.trim()){
+      $("micLabel").textContent="Ho gaya! Phir bolna hai to mic dabao";
+      parseVoice(finalText);
+    } else if($("micLabel").textContent.indexOf("Sun raha")===0){
+      $("micLabel").textContent="Kuch suna nahi — phir try karo";
+    }
+  };
+  try{ recog.start(); }catch(e){ /* already started */ }
+});
+
+/* ---------------- Gap report ---------------- */
+function num(id){ var v=parseFloat($(id).value); return isNaN(v)?0:v; }
+function renderGap(){
+  var own=num("gOwnRev"), comp=num("gCompRev");
+  var ownRate=Math.min(5,num("gOwnRate")), perWeek=Math.max(1,num("gPerWeek"));
+  var maxRev=Math.max(own,comp,1);
+  var revScore = comp>0 ? Math.min(40, (own/comp)*40) : 40;
+  var score = Math.round(revScore + (ownRate/5)*20 + ($("gOwnWeb").checked?20:0) + ($("gOwnInsta").checked?20:0));
+  score=Math.max(0,Math.min(100,score));
+
+  $("scoreRing").style.setProperty("--p", score);
+  $("scoreNum").textContent=score;
+  $("dashScore").textContent=score;
+  $("ownRevLab").textContent=own; $("compRevLab").textContent=comp;
+  requestAnimationFrame(function(){
+    $("ownBar").style.width=(own/maxRev*100)+"%";
+    $("compBar").style.width=(comp/maxRev*100)+"%";
+  });
+
+  var head, sub;
+  if(score<40){ head="Online mein dukaan dikh hi nahi rahi 😟"; }
+  else if(score<65){ head="Shuruaat hai, par competitor aage hai"; }
+  else if(score<85){ head="Achhi pakad hai — thoda aur push"; }
+  else { head="Online mein mazboot dukaan 💪"; }
+  sub="Reviews, rating, website aur Instagram — chaar cheezon par score banta hai. Website + QR poster se ye score tezi se badhta hai.";
+  $("scoreHead").textContent=head; $("scoreSub").textContent=sub;
+
+  var gap=comp-own, verdict;
+  if(gap>0){
+    var weeks=Math.ceil(gap/perWeek);
+    verdict="⚔️ Competitor aapse <b>"+gap+" reviews</b> aage hai. QR poster se hafte ke "+perWeek+
+      " naye reviews milein to lagbhag <b>"+weeks+" hafte</b> mein barabari ho sakti hai — ye sirf hisaab hai, vaada nahi. "+
+      "Dukaan Dost ka kaam hai is raaste ko aasan banana: website, WhatsApp booking aur counter par review QR.";
+  } else {
+    verdict="🎉 Aap reviews mein competitor se aage hain! Ab website aur WhatsApp booking se is badhat ko graahakon mein badlo.";
+  }
+  $("gapVerdict").innerHTML=verdict;
+}
+["gOwnRev","gCompRev","gOwnRate","gCompRate","gPerWeek","gOwnWeb","gOwnInsta"].forEach(function(id){
+  $(id).addEventListener("input", renderGap);
+  $(id).addEventListener("change", renderGap);
+});
+
+/* ---------------- Reveal on scroll ---------------- */
+if("IntersectionObserver" in window){
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(en){ if(en.isIntersecting){ en.target.classList.add("in"); io.unobserve(en.target); } });
+  },{threshold:.12});
+  document.querySelectorAll(".reveal").forEach(function(el){ io.observe(el); });
+} else {
+  document.querySelectorAll(".reveal").forEach(function(el){ el.classList.add("in"); });
+}
+
+/* ---------------- Init ---------------- */
+applyPreset("gym");
+renderGap();
+})();
+</script>
 </body>
 </html>
