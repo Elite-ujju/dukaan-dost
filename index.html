@@ -835,64 +835,66 @@ $("sampleVoiceBtn").addEventListener("click", function(){
 /* apply button: parse whatever was spoken, on demand */
 var lastSpoken="";
 $("applyVoiceBtn").addEventListener("click", function(){
-  var t=lastSpoken || $("transcript").textContent.replace(/[“”"]/g,"").trim();
-  if(t) parseVoice(t);
+  if(typeof wantListen!=="undefined" && wantListen){ wantListen=false; if(recog) try{recog.stop();}catch(e){} }
+  var t=(lastSpoken || $("transcript").textContent.replace(/[“”"]/g,"")).trim();
+  if(t && t!=="Boliye…"){ parseVoice(t); }
+  else { $("filledNote").textContent="Pehle mic dabakar kuch bolo, phir ye button dabao."; }
 });
 
-/* real mic via Web Speech API */
+/* real mic via Web Speech API — keeps listening until user stops */
 var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-var recog=null, listening=false;
+var recog=null, listening=false, wantListen=false, spokenAll="";
+function micUI(on){
+  $("micBtn").classList.toggle("listening",on);
+  $("micBtn").textContent=on?"⏹️":"🎙️";
+  $("micLabel").textContent=on?"Sun raha hu… bolte raho 🎙️":"Ho gaya! Form bharne ke liye neeche button dabao";
+  $("micHint").textContent=on?"Soch-soch kar bolo, mic chalu rahega. Baat poori ho jaye to mic phir dabao.":"Phir bolna hai to mic dabao.";
+}
 $("micBtn").addEventListener("click", function(){
-  if(listening && recog){ recog.stop(); return; }
+  if(wantListen){ wantListen=false; if(recog) try{recog.stop();}catch(e){} micUI(false); return; }
   if(!SR){
     $("micLabel").textContent="Is browser mein mic voice nahi hai";
-    $("micHint").textContent="Chrome/Edge mein kholo, ya neeche sample voice dabao — wahi flow dikhega.";
-    $("sampleVoiceBtn").focus();
+    $("micHint").textContent="Chrome/Edge mein kholo, ya sample voice dabao — wahi flow dikhega.";
     return;
   }
+  wantListen=true; spokenAll=""; lastSpoken="";
+  $("transcript").innerHTML='<span class="ph">Boliye…</span>';
+  $("filledNote").textContent="";
+  $("applyVoiceBtn").style.display="inline-flex";
+  micUI(true);
+  startRecog();
+});
+function startRecog(){
+  if(!wantListen) return;
   recog=new SR();
   recog.lang="hi-IN"; recog.interimResults=true; recog.continuous=false; recog.maxAlternatives=1;
-  var finalText="";
-  recog.onstart=function(){
-    listening=true;
-    $("micBtn").classList.add("listening"); $("micBtn").textContent="⏹️";
-    $("micLabel").textContent="Sun raha hu… boliye 🎙️";
-    $("micHint").textContent="Naam, timing aur fees bolo. Rukne ke liye mic phir dabao.";
-    $("transcript").innerHTML='<span class="ph">Boliye…</span>';
-    $("filledNote").textContent="";
-  };
+  recog.onstart=function(){ listening=true; micUI(true); };
   recog.onresult=function(ev){
     var interim="";
     for(var i=ev.resultIndex;i<ev.results.length;i++){
-      if(ev.results[i].isFinal) finalText+=ev.results[i][0].transcript;
+      if(ev.results[i].isFinal) spokenAll+=ev.results[i][0].transcript+" ";
       else interim+=ev.results[i][0].transcript;
     }
-    $("transcript").textContent="“"+(finalText+interim)+"”";
-    lastSpoken=(finalText+interim).trim();
-    if(lastSpoken) $("applyVoiceBtn").style.display="inline-flex";
+    lastSpoken=(spokenAll+interim).trim();
+    $("transcript").textContent="“"+lastSpoken+"”";
+    $("applyVoiceBtn").style.display="inline-flex";
   };
   recog.onerror=function(ev){
-    if(ev.error==="no-speech"){ $("micHint").textContent="Abhi kuch suna nahi — paas se, saaf bolo. Mic chalu hai."; return; }
-    if(ev.error==="aborted"){ return; }
+    if(ev.error==="no-speech"||ev.error==="aborted") return;
+    wantListen=false; micUI(false);
     $("micLabel").textContent="Mic se kuch gadbad hui";
     $("micHint").textContent=
-      ev.error==="not-allowed"||ev.error==="service-not-allowed" ? "Mic permission band hai. Address bar ke lock icon se mic Allow karo, phir mic dabao. Ya sample voice dabao." :
-      ev.error==="network" ? "Internet slow hai, awaaz pehchanne ke liye net chahiye. Net check karke phir mic dabao, ya sample voice dabao." :
-      ev.error==="audio-capture" ? "Mic mila nahi. Earphone/mic check karke phir try karo, ya sample voice dabao." :
-      "Dobara mic dabao, ya sample voice dabao — wahi flow dikhega.";
+      ev.error==="not-allowed"||ev.error==="service-not-allowed" ? "Mic permission band hai. Address bar ke lock icon se mic Allow karo, phir mic dabao." :
+      ev.error==="network" ? "Internet slow hai. Net check karke phir mic dabao, ya sample voice dabao." :
+      "Dobara mic dabao, ya sample voice dabao.";
   };
   recog.onend=function(){
     listening=false;
-    $("micBtn").classList.remove("listening"); $("micBtn").textContent="🎙️";
-    if(finalText.trim()){
-      $("micLabel").textContent="Ho gaya! Phir bolna hai to mic dabao";
-      parseVoice(finalText);
-    } else if($("micLabel").textContent.indexOf("Sun raha")===0){
-      $("micLabel").textContent="Kuch suna nahi — phir try karo";
-    }
+    if(wantListen){ setTimeout(startRecog,250); }  /* pause aaya to khud phir chalu */
+    else micUI(false);
   };
-  try{ recog.start(); }catch(e){ /* already started */ }
-});
+  try{ recog.start(); }catch(e){ if(wantListen) setTimeout(startRecog,400); }
+}
 
 /* ---------------- Gap report ---------------- */
 function num(id){ var v=parseFloat($(id).value); return isNaN(v)?0:v; }
