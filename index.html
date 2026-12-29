@@ -851,7 +851,7 @@ $("micBtn").addEventListener("click", function(){
     return;
   }
   recog=new SR();
-  recog.lang="hi-IN"; recog.interimResults=true; recog.continuous=true; recog.maxAlternatives=1;
+  recog.lang="hi-IN"; recog.interimResults=true; recog.continuous=false; recog.maxAlternatives=1;
   var finalText="";
   recog.onstart=function(){
     listening=true;
