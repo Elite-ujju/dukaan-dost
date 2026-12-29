@@ -306,6 +306,7 @@ footer .logo{color:var(--cream)}
             <button class="sample-btn" id="sampleVoiceBtn">▶ Try sample voice</button>
           </div>
           <div class="transcript" id="transcript"><span class="ph">Aapki awaaz yahan likhi jayegi… (your words will appear here)</span></div>
+          <button class="btn btn-gold" id="applyVoiceBtn" style="display:none;margin-top:16px">✅ Bol diya — ab form bharo</button>
           <div class="filled-note" id="filledNote"></div>
         </div>
 
@@ -728,7 +729,7 @@ function titleCase(s){
 }
 function parseVoice(raw){
   /* Hindi speech often arrives in Devanagari — map key words to Hinglish */
-  var devMap={"नाम":"naam","है":"hai","मेरी":"meri","दुकान":"dukaan","का":"ka","सुबह":"subah","शाम":"sham","रात":"raat","दोपहर":"dopahar","बजे":"baje","से":"se","लेकर":"se","तक":"tak","टाइम":"time","रहेगा":"rahega","उसका":"uska","फीस":"fees","रुपये":"rupaye","रुपए":"rupaye","महीने":"mahine","मासिक":"monthly","जिम":"gym","सैलून":"salon","पार्लर":"parlour","किराना":"kirana","कैफे":"cafe","कोचिंग":"coaching","ऑफर":"offer","छूट":"chhoot","प्रतिशत":"percent","पता":"address","खुलती":"khulti","खुलेगी":"khulegi"};
+  var devMap={"नाम":"naam","है":"hai","मेरी":"meri","मेरा":"mera","दुकान":"dukaan","बिजनेस":"business","का":"ka","की":"ki","सुबह":"subah","शाम":"sham","रात":"raat","दोपहर":"dopahar","बजे":"baje","से":"se","लेकर":"se","तक":"tak","टाइम":"time","टाइमिंग":"timing","रहेगा":"rahega","रहेगी":"rahegi","उसका":"uska","इसकी":"iski","फीस":"fees","रुपये":"rupaye","रुपए":"rupaye","महीने":"mahine","मासिक":"monthly","जिम":"gym","सैलून":"salon","पार्लर":"parlour","किराना":"kirana","कैफे":"cafe","कोचिंग":"coaching","ऑफर":"offer","छूट":"chhoot","डिस्काउंट":"discount","प्रतिशत":"percent","पता":"address","एड्रेस":"address","खुलती":"khulti","खुलेगी":"khulegi","व्हाट्सएप":"whatsapp","नंबर":"number","टैगलाइन":"tagline","सर्विस":"service","स्टार":"Star","क्रांतिकारी":"","सो":"","कि":"ki","को":"ko","और":"aur","हम":"hum","यह":"yeh","कर":"kar","देना":"dena","अभी":"abhi","करंट":"current","न्यू":"new","ईयर":"year","पर":"par","हमारा":"hamara","यही":"yahi","क्या":"kya","सर्किल":"circle","पीरू":"Piru","सिंह":"Singh"};
   var norm=raw.replace(/[ऀ-ॿ]+/g,function(w){ return devMap[w]||w; });
   /* Devanagari digits to English digits */
   norm=norm.replace(/[०-९]/g,function(d){ return "०१२३४५६७८९".indexOf(d); });
@@ -792,9 +793,15 @@ function parseVoice(raw){
     $("inOffer").value="Special Offer — "+m[1]+"% OFF";
     filled.push("offer"); flash("f-offer");
   }
-  /* address: "address X hai" */
-  m=text.match(/address\s+(.+?)\s+hai\b/);
+  /* address: "address X hai" / "address hai hamara X" */
+  m=text.match(/address\s+(.+?)\s+hai\b/) || text.match(/address\s+hai\s+(?:hamara\s+)?(?:yahi\s+par\s+)?(?:kya\s+naam\s+uska\s+)?(.+?)\s*$/);
   if(m && m[1].length>=3){ $("inAddr").value=titleCase(m[1].trim()); filled.push("address"); flash("f-addr"); }
+  /* whatsapp number: 10 digits */
+  m=text.match(/whatsapp\s*(?:number)?\s*(?:mera|meri|hai)?\s*(\d[\d\s]{8,14}\d)/) || text.match(/\b([6-9]\d{9})\b/);
+  if(m){ var wa=m[1].replace(/\D/g,""); if(wa.length>=10){ $("inWa").value="91"+wa.slice(-10); filled.push("WhatsApp number"); flash("f-wa"); } }
+  /* tagline: "tagline hai ki X" */
+  m=text.match(/tagline\s+hai\s+(?:ki\s+)?(.+?)(?=\s+(?:service|timing|time|whatsapp|offer|address)\b|,|$)/);
+  if(m && m[1].length>=3){ $("inTag").value=titleCase(m[1].trim()); filled.push("tagline"); flash("f-tag"); }
 
   render();
   var note=$("filledNote");
@@ -823,6 +830,13 @@ $("sampleVoiceBtn").addEventListener("click", function(){
       setTimeout(function(){ parseVoice(SAMPLE); }, 350);
     }
   }, 34);
+});
+
+/* apply button: parse whatever was spoken, on demand */
+var lastSpoken="";
+$("applyVoiceBtn").addEventListener("click", function(){
+  var t=lastSpoken || $("transcript").textContent.replace(/[“”"]/g,"").trim();
+  if(t) parseVoice(t);
 });
 
 /* real mic via Web Speech API */
@@ -854,6 +868,8 @@ $("micBtn").addEventListener("click", function(){
       else interim+=ev.results[i][0].transcript;
     }
     $("transcript").textContent="“"+(finalText+interim)+"”";
+    lastSpoken=(finalText+interim).trim();
+    if(lastSpoken) $("applyVoiceBtn").style.display="inline-flex";
   };
   recog.onerror=function(ev){
     if(ev.error==="no-speech"){ $("micHint").textContent="Abhi kuch suna nahi — paas se, saaf bolo. Mic chalu hai."; return; }
