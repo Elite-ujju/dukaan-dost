@@ -832,7 +832,7 @@ $("micBtn").addEventListener("click", function(){
     return;
   }
   recog=new SR();
-  recog.lang="hi-IN"; recog.interimResults=true; recog.continuous=false;
+  recog.lang="hi-IN"; recog.interimResults=true; recog.continuous=true; recog.maxAlternatives=1;
   var finalText="";
   recog.onstart=function(){
     listening=true;
@@ -851,10 +851,14 @@ $("micBtn").addEventListener("click", function(){
     $("transcript").textContent="“"+(finalText+interim)+"”";
   };
   recog.onerror=function(ev){
+    if(ev.error==="no-speech"){ $("micHint").textContent="Abhi kuch suna nahi — paas se, saaf bolo. Mic chalu hai."; return; }
+    if(ev.error==="aborted"){ return; }
     $("micLabel").textContent="Mic se kuch gadbad hui";
-    $("micHint").textContent=(ev.error==="not-allowed"
-      ? "Mic permission nahi mili. Permission do, ya sample voice dabao."
-      : "Dobara try karo, ya sample voice dabao — wahi flow dikhega.");
+    $("micHint").textContent=
+      ev.error==="not-allowed"||ev.error==="service-not-allowed" ? "Mic permission band hai. Address bar ke lock icon se mic Allow karo, phir mic dabao. Ya sample voice dabao." :
+      ev.error==="network" ? "Internet slow hai, awaaz pehchanne ke liye net chahiye. Net check karke phir mic dabao, ya sample voice dabao." :
+      ev.error==="audio-capture" ? "Mic mila nahi. Earphone/mic check karke phir try karo, ya sample voice dabao." :
+      "Dobara mic dabao, ya sample voice dabao — wahi flow dikhega.";
   };
   recog.onend=function(){
     listening=false;
