@@ -865,7 +865,7 @@ function startRecog(){
     }
     /* network etc: onend will restart while wantListen */
   };
-  recog.onend=function(){ if(wantListen) setTimeout(startRecog,300); };
+  recog.onend=function(){ if(wantListen) setTimeout(startRecog,80); };
   try{ recog.start(); }catch(e){ if(wantListen) setTimeout(startRecog,500); }
 }
 function stopMic(){
