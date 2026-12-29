@@ -306,7 +306,7 @@ footer .logo{color:var(--cream)}
             <button class="sample-btn" id="sampleVoiceBtn">▶ Try sample voice</button>
           </div>
           <div class="transcript" id="transcript"><span class="ph">Aapki awaaz yahan likhi jayegi… (your words will appear here)</span></div>
-          <button class="btn btn-gold" id="applyVoiceBtn" style="display:none;margin-top:16px">✅ Bol diya — ab form bharo</button>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:16px"><button class="btn" id="stopMicBtn" style="display:none;background:#c0392b;color:#fff">⏹️ Roko — baat poori</button><button class="btn btn-gold" id="applyVoiceBtn" style="display:none">✅ Form bharo</button></div>
           <div class="filled-note" id="filledNote"></div>
         </div>
 
@@ -832,43 +832,21 @@ $("sampleVoiceBtn").addEventListener("click", function(){
   }, 34);
 });
 
-/* apply button: parse whatever was spoken, on demand */
-var lastSpoken="";
-$("applyVoiceBtn").addEventListener("click", function(){
-  if(typeof wantListen!=="undefined" && wantListen){ wantListen=false; if(recog) try{recog.stop();}catch(e){} }
-  var t=(lastSpoken || $("transcript").textContent.replace(/[“”"]/g,"")).trim();
-  if(t && t!=="Boliye…"){ parseVoice(t); }
-  else { $("filledNote").textContent="Pehle mic dabakar kuch bolo, phir ye button dabao."; }
-});
-
-/* real mic via Web Speech API — keeps listening until user stops */
+/* ---- Voice: mic stays on until user stops; then one click fills form ---- */
 var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-var recog=null, listening=false, wantListen=false, spokenAll="";
+var recog=null, wantListen=false, spokenAll="", lastSpoken="";
 function micUI(on){
   $("micBtn").classList.toggle("listening",on);
   $("micBtn").textContent=on?"⏹️":"🎙️";
-  $("micLabel").textContent=on?"Sun raha hu… bolte raho 🎙️":"Ho gaya! Form bharne ke liye neeche button dabao";
-  $("micHint").textContent=on?"Soch-soch kar bolo, mic chalu rahega. Baat poori ho jaye to mic phir dabao.":"Phir bolna hai to mic dabao.";
-}
-$("micBtn").addEventListener("click", function(){
-  if(wantListen){ wantListen=false; if(recog) try{recog.stop();}catch(e){} micUI(false); return; }
-  if(!SR){
-    $("micLabel").textContent="Is browser mein mic voice nahi hai";
-    $("micHint").textContent="Chrome/Edge mein kholo, ya sample voice dabao — wahi flow dikhega.";
-    return;
-  }
-  wantListen=true; spokenAll=""; lastSpoken="";
-  $("transcript").innerHTML='<span class="ph">Boliye…</span>';
-  $("filledNote").textContent="";
+  $("stopMicBtn").style.display=on?"inline-flex":"none";
   $("applyVoiceBtn").style.display="inline-flex";
-  micUI(true);
-  startRecog();
-});
+  $("micLabel").textContent=on?"Sun raha hu… aaram se bolte raho 🎙️":"Mic band hai — form bharne ke liye button dabao";
+  $("micHint").textContent=on?"Soch-soch kar bolo, ruk-ruk kar bolo — mic chalu rahega. Baat poori ho to laal Roko button dabao.":"Phir bolna hai to mic dabao.";
+}
 function startRecog(){
   if(!wantListen) return;
   recog=new SR();
-  recog.lang="hi-IN"; recog.interimResults=true; recog.continuous=false; recog.maxAlternatives=1;
-  recog.onstart=function(){ listening=true; micUI(true); };
+  recog.lang="hi-IN"; recog.interimResults=true; recog.continuous=true; recog.maxAlternatives=1;
   recog.onresult=function(ev){
     var interim="";
     for(var i=ev.resultIndex;i<ev.results.length;i++){
@@ -876,25 +854,54 @@ function startRecog(){
       else interim+=ev.results[i][0].transcript;
     }
     lastSpoken=(spokenAll+interim).trim();
-    $("transcript").textContent="“"+lastSpoken+"”";
-    $("applyVoiceBtn").style.display="inline-flex";
+    if(lastSpoken) $("transcript").textContent="“"+lastSpoken+"”";
   };
   recog.onerror=function(ev){
     if(ev.error==="no-speech"||ev.error==="aborted") return;
-    wantListen=false; micUI(false);
-    $("micLabel").textContent="Mic se kuch gadbad hui";
-    $("micHint").textContent=
-      ev.error==="not-allowed"||ev.error==="service-not-allowed" ? "Mic permission band hai. Address bar ke lock icon se mic Allow karo, phir mic dabao." :
-      ev.error==="network" ? "Internet slow hai. Net check karke phir mic dabao, ya sample voice dabao." :
-      "Dobara mic dabao, ya sample voice dabao.";
+    if(ev.error==="not-allowed"||ev.error==="service-not-allowed"){
+      wantListen=false; micUI(false);
+      $("micLabel").textContent="Mic permission band hai";
+      $("micHint").textContent="Address bar ke lock icon se mic Allow karo, phir mic dabao.";
+    }
+    /* network etc: onend will restart while wantListen */
   };
-  recog.onend=function(){
-    listening=false;
-    if(wantListen){ setTimeout(startRecog,250); }  /* pause aaya to khud phir chalu */
-    else micUI(false);
-  };
-  try{ recog.start(); }catch(e){ if(wantListen) setTimeout(startRecog,400); }
+  recog.onend=function(){ if(wantListen) setTimeout(startRecog,300); };
+  try{ recog.start(); }catch(e){ if(wantListen) setTimeout(startRecog,500); }
 }
+function stopMic(){
+  wantListen=false;
+  if(recog) try{recog.stop();}catch(e){}
+  micUI(false);
+}
+$("micBtn").addEventListener("click", function(){
+  if(wantListen){ stopMic(); return; }
+  if(!SR){
+    $("micLabel").textContent="Is browser mein mic voice nahi hai";
+    $("micHint").textContent="Chrome/Edge mein kholo, ya sample voice dabao.";
+    return;
+  }
+  spokenAll=""; lastSpoken="";
+  $("transcript").innerHTML='<span class="ph">Boliye… naam, timing, fees, number — jo yaad aaye bolte raho</span>';
+  $("filledNote").textContent="";
+  wantListen=true; micUI(true);
+  startRecog();
+});
+$("stopMicBtn").addEventListener("click", stopMic);
+$("applyVoiceBtn").addEventListener("click", function(){
+  stopMic();
+  var t=(lastSpoken||spokenAll||"").trim();
+  if(!t){ $("filledNote").textContent="Pehle mic dabakar kuch bolo, phir ye button dabao."; return; }
+  var filled=parseVoice(t);
+  /* jo na bhara, wo saaf batao */
+  var missing=[];
+  if(!$("inName").value.trim()) missing.push("dukaan ka naam");
+  if(!$("inOpen").value||!$("inClose").value) missing.push("timing (subah kitne se raat kitne)");
+  if(!$("inWa").value.trim()) missing.push("WhatsApp number");
+  if(!$("inAddr").value.trim()) missing.push("address");
+  if(missing.length){
+    $("filledNote").textContent="✅ Jo samajh aaya wo bhar diya. Ye reh gaya, khud bhar do ya mic se bol do: "+missing.join(" · ");
+  }
+});
 
 /* ---------------- Gap report ---------------- */
 function num(id){ var v=parseFloat($(id).value); return isNaN(v)?0:v; }
