@@ -304,6 +304,7 @@ footer .logo{color:var(--cream)}
               <div class="mic-hint" id="micHint">Speech stays in your browser (Web Speech API, hi-IN).</div>
             </div>
             <button class="sample-btn" id="sampleVoiceBtn">▶ Try sample voice</button>
+            <button class="sample-btn" id="guidedBtn">❓ Ek-ek sawaal poochho</button>
           </div>
           <div class="transcript" id="transcript"><span class="ph">Aapki awaaz yahan likhi jayegi… (your words will appear here)</span></div>
           <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:16px"><button class="btn" id="stopMicBtn" style="display:none;background:#c0392b;color:#fff">⏹️ Roko — baat poori</button><button class="btn btn-gold" id="applyVoiceBtn" style="display:none">✅ Form bharo</button></div>
@@ -886,7 +887,7 @@ $("micBtn").addEventListener("click", function(){
   wantListen=true; micUI(true);
   startRecog();
 });
-$("stopMicBtn").addEventListener("click", stopMic);
+$("stopMicBtn").addEventListener("click", function(){ stopMic(); });
 $("applyVoiceBtn").addEventListener("click", function(){
   stopMic();
   var t=(lastSpoken||spokenAll||"").trim();
@@ -902,6 +903,53 @@ $("applyVoiceBtn").addEventListener("click", function(){
     $("filledNote").textContent="✅ Jo samajh aaya wo bhar diya. Ye reh gaya, khud bhar do ya mic se bol do: "+missing.join(" · ");
   }
 });
+
+
+/* ---- Guided mode: ek-ek sawaal, jawab seedha field mein ---- */
+var guidedSteps=[
+ {q:"1/6 · Dukaan ka naam kya hai? Sirf naam bolo.", hint:"Jaise: Star Gym", apply:function(t){ $("inName").value=titleCase(t.replace(/^(meri|mera)?\s*(dukaan|business)?\s*(ka)?\s*(naam|name)?\s*(hai)?\s*/i,"").trim()||t); flash("f-name"); }},
+ {q:"2/6 · Dukaan kis type ki hai? Gym, salon, cafe ya kirana — ek shabd bolo.", hint:"Jaise: cafe", apply:function(t){ parseVoice(t); }},
+ {q:"3/6 · Timing kya hai? Subah kitne se raat kitne tak?", hint:"Jaise: subah 9 se raat 10", apply:function(t){ parseVoice(t); }},
+ {q:"4/6 · Fees ya price kitna hai?", hint:"Jaise: monthly fees 3000 rupaye", apply:function(t){ parseVoice(t); }},
+ {q:"5/6 · WhatsApp number bolo, ek-ek ank saaf.", hint:"10 ank ka number", apply:function(t){ parseVoice("whatsapp number "+t); }},
+ {q:"6/6 · Address kya hai?", hint:"Jaise: Piru Singh Circle, Jhunjhunu", apply:function(t){ $("inAddr").value=titleCase(t); flash("f-addr"); render(); }}
+];
+var guidedIdx=-1;
+function guidedNext(){
+  guidedIdx++;
+  if(guidedIdx>=guidedSteps.length){
+    guidedIdx=-1; stopMic();
+    $("micLabel").textContent="Ho gaya! Saare jawab bhar gaye 🎉";
+    $("micHint").textContent="Phone preview dekho. Kuch galat ho to form mein haath se theek kar do.";
+    $("filledNote").textContent="✅ Ek-ek sawaal se form bhar gaya — phone preview dekho →";
+    render(); return;
+  }
+  var step=guidedSteps[guidedIdx];
+  $("micLabel").textContent=step.q;
+  $("micHint").textContent=step.hint+" · Jawab bol kar laal Roko dabao, agla sawaal aayega.";
+  spokenAll=""; lastSpoken="";
+  $("transcript").innerHTML='<span class="ph">Jawab boliye…</span>';
+  wantListen=true; micUI(true);
+  $("micLabel").textContent=step.q;
+  startRecog();
+}
+$("guidedBtn").addEventListener("click", function(){
+  if(!SR){ $("micLabel").textContent="Is browser mein mic voice nahi hai"; $("micHint").textContent="Chrome/Edge mein kholo."; return; }
+  guidedIdx=-1; guidedNext();
+});
+/* Roko dabane par guided mode mein agla sawaal */
+var _stopMicOrig=stopMic;
+stopMic=function(){
+  var wasGuided=guidedIdx>=0;
+  var answer=(lastSpoken||spokenAll||"").trim();
+  _stopMicOrig();
+  if(wasGuided){
+    if(answer) guidedSteps[guidedIdx].apply(answer);
+    render();
+    setTimeout(guidedNext,350);
+  }
+};
+
 
 /* ---------------- Gap report ---------------- */
 function num(id){ var v=parseFloat($(id).value); return isNaN(v)?0:v; }
